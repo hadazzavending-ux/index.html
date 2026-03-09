@@ -1,0 +1,4914 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CronoFútbol ⚽</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=DM+Mono:wght@400;500&family=Barlow:wght@400;600;700;900&family=Teko:wght@400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root {
+  --ng:  #39ff14;
+  --ng2: #00e620;
+  --yel: #ffe600;
+  --red: #ff2233;
+  --bg:  #050a05;
+  --s1:  #081008;
+  --s2:  #0c180c;
+  --bdr: #1a3a1a;
+  --mut: #2e6b35;
+  --txt: #efffef;
+}
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden; position: relative;
+}
+
+/* ── GRASS STRIPES ── */
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background: repeating-linear-gradient(180deg,
+    #071407 0px, #071407 36px,
+    #050d05 36px, #050d05 72px);
+}
+/* ── VIGNETTE ── */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background: radial-gradient(ellipse 85% 50% at 50% 50%, transparent 25%, #000000bb 100%);
+}
+
+/* ════════════════════════
+   FLOATING FOOTBALL DECOR
+════════════════════════ */
+.fb-float {
+  position:fixed; pointer-events:none; z-index:0;
+  user-select:none; line-height:1;
+  animation: floatItem ease-in-out infinite;
+}
+@keyframes floatItem {
+  0%,100% { transform: translateY(0px) rotate(0deg); opacity: var(--op-lo); }
+  50%      { transform: translateY(-22px) rotate(25deg); opacity: var(--op-hi); }
+}
+
+/* PITCH CENTRE CIRCLE */
+.pitch-ring {
+  position:fixed; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  width:320px; height:320px; border-radius:50%;
+  border:1px solid #39ff1409;
+  pointer-events:none; z-index:0;
+  box-shadow: 0 0 0 1px #39ff1405, 0 0 60px #39ff1406 inset;
+}
+.pitch-ring::before {
+  content:''; position:absolute;
+  left:50%; top:0; bottom:0;
+  width:1px; background:#39ff1409;
+  transform:translateX(-50%);
+}
+.pitch-ring::after {
+  content:''; position:absolute;
+  top:50%; left:0; right:0;
+  height:1px; background:#39ff1409;
+  transform:translateY(-50%);
+}
+
+/* ════════════════════════
+   INTRO SCREEN
+════════════════════════ */
+.intro-screen {
+  position:fixed; inset:0; z-index:500;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:32px;
+  transition:opacity .5s ease;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% 0%, #0c2e0e 0%, transparent 55%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, #020802 0%, transparent 50%),
+    var(--bg);
+}
+/* Stadium spotlights */
+.intro-screen::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 25% 55% at 8%  0%, #ffffff07 0%, transparent 60%),
+    radial-gradient(ellipse 25% 55% at 92% 0%, #ffffff07 0%, transparent 60%),
+    radial-gradient(ellipse 15% 35% at 50% 0%, #39ff1406 0%, transparent 50%);
+}
+.intro-screen.hide { opacity:0; pointer-events:none; }
+
+/* Ball + shadow */
+.intro-ball-wrap {
+  position:relative; z-index:1;
+  display:flex; flex-direction:column; align-items:center;
+}
+.intro-ball {
+  font-size:5rem; line-height:1; display:inline-block;
+  animation: iBounce 2s ease-in-out infinite;
+  filter: drop-shadow(0 12px 24px #00000080);
+}
+@keyframes iBounce {
+  0%,100%{ transform:translateY(0)    rotate(0deg);  }
+  45%    { transform:translateY(-20px) rotate(22deg); }
+  55%    { transform:translateY(-20px) rotate(22deg); }
+}
+.intro-shadow {
+  width:52px; height:10px; border-radius:50%;
+  background:#00000055; margin-top:-4px;
+  animation: iShadow 2s ease-in-out infinite;
+}
+@keyframes iShadow {
+  0%,100%{ transform:scaleX(1);   opacity:.5; }
+  50%    { transform:scaleX(.45); opacity:.18; }
+}
+
+/* CRONOFÚTBOL title */
+.intro-title-wrap { position:relative; z-index:1; text-align:center; }
+.intro-game-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size: clamp(3.2rem,17vw,6.2rem);
+  line-height:.9; letter-spacing:2px;
+}
+.intro-game-title .t1 {
+  display:block; color:#fff;
+  text-shadow: 3px 4px 0 #000, 0 0 40px #ffffff18;
+}
+.intro-game-title .t2 {
+  display:block; color:var(--ng);
+  text-shadow: 3px 4px 0 #003300,
+               0 0 30px #39ff1466,
+               0 0 80px #39ff1433;
+}
+.intro-tagline {
+  font-family:'Teko',sans-serif; font-size:.88rem;
+  letter-spacing:5px; color:var(--mut);
+  text-transform:uppercase; margin-top:10px;
+}
+
+/* Decorative football items around the title */
+.intro-deco-row {
+  display:flex; align-items:center; gap:14px;
+  justify-content:center; margin-top:6px;
+  position:relative; z-index:1;
+}
+.intro-deco-row span {
+  font-size:1.4rem; opacity:.5;
+  animation: floatItem 3s ease-in-out infinite;
+  --op-lo:.3; --op-hi:.7;
+}
+.intro-deco-row span:nth-child(2){ animation-delay:-.8s; font-size:1.8rem; opacity:.6; }
+.intro-deco-row span:nth-child(3){ animation-delay:-1.6s; }
+
+/* Mode buttons */
+.intro-btns { display:flex; flex-direction:column; gap:14px; width:300px; position:relative; z-index:1; }
+
+.intro-btn {
+  position:relative; border:none; border-radius:16px;
+  cursor:pointer; padding:0; overflow:hidden;
+  background:linear-gradient(160deg,#0f220f,#070d07);
+  border:1px solid #39ff1420;
+  box-shadow:0 5px 0 #000, 0 7px 28px #00000055;
+  transition:transform .12s, box-shadow .12s, border-color .2s;
+}
+/* Shine */
+.intro-btn::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:45%;
+  background:linear-gradient(180deg,#ffffff0d,transparent);
+  border-radius:16px 16px 0 0; pointer-events:none; z-index:2;
+}
+.intro-btn:hover {
+  border-color:var(--ng);
+  box-shadow:0 5px 0 #000, 0 10px 40px #39ff1430, 0 0 0 1px #39ff1428;
+  transform:translateY(-4px);
+}
+.intro-btn:active { transform:translateY(2px); box-shadow:0 2px 0 #000; }
+
+.intro-btn-inner {
+  display:flex; align-items:center; gap:14px;
+  padding:16px 20px; position:relative; z-index:1;
+}
+.intro-btn-icon {
+  width:52px; height:52px; border-radius:14px; flex-shrink:0;
+  background:linear-gradient(135deg,#183a18,#080e08);
+  border:1px solid #39ff1428;
+  display:flex; align-items:center; justify-content:center;
+  font-size:2rem;
+  box-shadow:inset 0 1px 0 #ffffff0d;
+}
+.intro-btn-texts { display:flex; flex-direction:column; }
+.intro-btn-label {
+  font-family:'Teko',sans-serif; font-size:1.55rem; font-weight:600;
+  letter-spacing:3px; color:#fff; display:block; line-height:1;
+  text-shadow:0 0 18px #39ff1430;
+}
+.intro-btn-sub {
+  font-family:'Barlow',sans-serif; font-size:.6rem;
+  letter-spacing:2px; color:var(--mut);
+  text-transform:uppercase; display:block; margin-top:3px;
+}
+/* Football watermark on right side of button */
+.intro-btn-badge {
+  position:absolute; right:14px; top:50%; transform:translateY(-50%);
+  font-size:2rem; opacity:.12; pointer-events:none; z-index:0;
+  animation: floatItem 4s ease-in-out infinite;
+  --op-lo:.08; --op-hi:.18;
+}
+
+/* ════════════════════════
+   TEAM FLAG IN SCOREBOARD
+════════════════════════ */
+.team-flag {
+  font-size:1.6rem; line-height:1; min-height:1.6rem;
+  filter:drop-shadow(0 2px 6px #00000060);
+  transition:transform .3s;
+}
+.team-flag:not(:empty) { animation:flagIn .4s ease; }
+@keyframes flagIn { from{transform:scale(0) rotate(-20deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+
+/* ════════════════════════
+   FLAGS SCREEN
+════════════════════════ */
+.flags-screen {
+  position:fixed; inset:0; z-index:500;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:flex-start;
+  padding:20px 16px 30px;
+  overflow-y:auto;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% 0%, #0c2e0e 0%, transparent 55%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, #020802 0%, transparent 50%),
+    var(--bg);
+  gap:18px;
+}
+.flags-screen.show { display:flex; }
+
+.flags-back-btn {
+  align-self:flex-start;
+  background:transparent; border:1px solid #39ff1430;
+  border-radius:10px; padding:7px 16px;
+  color:var(--mut); font-family:'Teko',sans-serif;
+  font-size:.85rem; letter-spacing:3px; cursor:pointer;
+  transition:all .15s;
+}
+.flags-back-btn:hover { border-color:var(--ng); color:var(--ng); }
+
+.flags-title-wrap { text-align:center; }
+.flags-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.8rem,10vw,3rem);
+  line-height:1; color:#fff;
+  text-shadow:2px 3px 0 #000;
+}
+.flags-title span { color:var(--ng); text-shadow:0 0 24px #39ff1466,2px 3px 0 #003300; }
+.flags-subtitle {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:4px; color:var(--mut); text-transform:uppercase; margin-top:6px;
+}
+
+.flags-teams-wrap {
+  display:flex; align-items:flex-start; gap:12px;
+  width:100%; max-width:460px; justify-content:center;
+}
+.flags-vs {
+  font-family:'Teko',sans-serif; font-weight:700; font-size:1.4rem;
+  letter-spacing:3px; color:#fff; margin-top:80px;
+  background:linear-gradient(135deg,#1a3a1a,#0d200d);
+  border:1px solid #39ff1428; border-radius:6px;
+  padding:4px 10px; flex-shrink:0;
+  text-shadow:0 0 10px #39ff1444;
+}
+.flags-team-col {
+  display:flex; flex-direction:column; align-items:center;
+  gap:10px; flex:1; max-width:160px;
+}
+.flags-team-label {
+  font-family:'Teko',sans-serif; font-size:1rem; font-weight:600;
+  letter-spacing:4px; color:var(--mut); text-transform:uppercase;
+}
+
+.flags-preview {
+  width:100%; background:linear-gradient(160deg,#0f220f,#070d07);
+  border:1px solid #39ff1420; border-radius:14px;
+  padding:10px 8px; display:flex; flex-direction:column;
+  align-items:center; gap:4px; min-height:72px;
+  box-shadow:0 4px 16px #00000040;
+  justify-content:center;
+}
+.flags-preview-flag { font-size:2.4rem; line-height:1; }
+.flags-preview-name {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:2px; color:var(--mut); text-transform:uppercase;
+}
+
+.flags-list {
+  display:flex; flex-direction:column; gap:7px; width:100%;
+}
+.flag-btn {
+  display:flex; align-items:center; gap:8px;
+  background:linear-gradient(160deg,#0a180a,#050d05);
+  border:1px solid #39ff1418; border-radius:10px;
+  padding:8px 10px; cursor:pointer;
+  transition:all .15s; width:100%;
+  font-size:1.3rem;
+}
+.flag-btn span {
+  font-family:'Teko',sans-serif; font-size:.85rem;
+  letter-spacing:2px; color:var(--mut); text-transform:uppercase;
+}
+.flag-btn:hover { border-color:#39ff1450; background:#0f220f; transform:translateX(2px); }
+.flag-btn:hover span { color:var(--txt); }
+.flag-btn.selected {
+  border-color:var(--ng);
+  background:linear-gradient(160deg,#152a15,#0a180a);
+  box-shadow:0 0 12px #39ff1430;
+}
+.flag-btn.selected span { color:var(--ng); }
+
+/* ── Botón comprar banderas ── */
+.flags-shop-btn {
+  width:100%; max-width:340px;
+  padding:12px 0; border-radius:12px;
+  border:1px solid #ffe60030;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  color:#886600; font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1rem; letter-spacing:4px; cursor:pointer;
+  transition:all .2s; margin-top:6px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.flags-shop-btn:hover {
+  border-color:var(--yel); color:var(--yel);
+  box-shadow:0 0 20px #ffe60025;
+  transform:translateY(-2px);
+}
+
+/* ── TIENDA DE BANDERAS OVERLAY ── */
+.shop-overlay {
+  position:fixed; inset:0; z-index:700;
+  background:#000000dd;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:flex-start;
+  backdrop-filter:blur(8px);
+  padding:20px 16px 30px;
+  overflow-y:auto; gap:14px;
+}
+.shop-overlay.show { display:flex; }
+
+.shop-box {
+  width:100%; max-width:420px;
+  background:linear-gradient(160deg,#13100000,#08060000);
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+
+.shop-header {
+  width:100%; display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding-bottom:12px; border-bottom:1px solid #ffe60020;
+}
+.shop-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.6rem,9vw,2.6rem); line-height:1; color:#fff;
+  text-shadow:2px 3px 0 #000;
+}
+.shop-title span { color:var(--yel); text-shadow:0 0 20px #ffe60066,2px 3px 0 #5a3d00; }
+.shop-balance {
+  font-family:'Teko',sans-serif; font-size:1.1rem;
+  letter-spacing:3px; color:var(--yel);
+  text-shadow:0 0 10px #ffe60055;
+}
+.shop-sub {
+  font-family:'Barlow',sans-serif; font-size:.68rem;
+  color:#554400; letter-spacing:1px; text-align:center;
+}
+
+.shop-grid {
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap:8px; width:100%;
+}
+.shop-item {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  border:1px solid #ffe60018; border-radius:12px;
+  padding:12px 8px; cursor:pointer;
+  transition:all .15s; position:relative; overflow:hidden;
+}
+.shop-item::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:40%;
+  background:linear-gradient(180deg,#ffffff07,transparent);
+  pointer-events:none;
+}
+.shop-item:hover:not(.owned) {
+  border-color:#ffe60050; transform:translateY(-2px);
+  box-shadow:0 0 16px #ffe60025;
+}
+.shop-item.owned {
+  border-color:#39ff1430;
+  background:linear-gradient(160deg,#091509,#040c04);
+  cursor:default;
+}
+.shop-item.cant-afford {
+  opacity:.5; cursor:default;
+}
+.shop-item-flag { font-size:2rem; line-height:1; }
+.shop-item-name {
+  font-family:'Teko',sans-serif; font-size:.85rem;
+  letter-spacing:2px; color:#998800; text-transform:uppercase; text-align:center;
+  line-height:1.1;
+}
+.shop-item.owned .shop-item-name { color:#39ff1466; }
+.shop-item-price {
+  font-family:'DM Mono',monospace; font-size:.75rem;
+  color:#ffe600; font-weight:700;
+}
+.shop-item.owned .shop-item-price { color:#39ff14; }
+.shop-item-badge {
+  position:absolute; top:6px; right:6px;
+  font-size:.6rem; font-family:'Teko',sans-serif;
+  letter-spacing:1px; padding:2px 5px;
+  border-radius:6px;
+}
+.shop-item.owned .shop-item-badge {
+  background:#39ff1420; color:#39ff14; border:1px solid #39ff1430;
+}
+
+.shop-back-btn {
+  align-self:flex-start;
+  background:transparent; border:1px solid #ffe60030;
+  border-radius:10px; padding:7px 16px;
+  color:#886600; font-family:'Teko',sans-serif;
+  font-size:.85rem; letter-spacing:3px; cursor:pointer;
+  transition:all .15s;
+}
+.shop-back-btn:hover { border-color:var(--yel); color:var(--yel); }
+
+.flags-confirm-btn {
+  width:100%; max-width:340px;
+  padding:15px 0; border-radius:14px;
+  border:1px solid #39ff1430;
+  background:linear-gradient(160deg,#0f220f,#070d07);
+  color:var(--mut); font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.1rem; letter-spacing:4px; cursor:not-allowed;
+  transition:all .2s; margin-top:4px;
+}
+.flags-confirm-btn:not([disabled]) {
+  border-color:var(--ng); color:var(--ng); cursor:pointer;
+  box-shadow:0 0 20px #39ff1430;
+  text-shadow:0 0 10px #39ff1466;
+}
+.flags-confirm-btn:not([disabled]):hover {
+  background:#152a15; transform:translateY(-2px);
+  box-shadow:0 0 30px #39ff1450;
+}
+
+.cpu-thinking {
+  position:fixed; bottom:26px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(135deg,#061206,#040804);
+  border:1px solid #39ff1438; border-radius:24px;
+  padding:8px 22px; z-index:100; display:none;
+  box-shadow:0 0 22px #39ff1420;
+  animation: fadeUp .3s ease;
+}
+.cpu-thinking-txt {
+  display:flex; align-items:center; gap:8px;
+  font-family:'Teko',sans-serif; font-size:.92rem;
+  letter-spacing:3px; color:var(--ng);
+  text-transform:uppercase; text-shadow:0 0 10px #39ff1488;
+}
+.cpu-thinking.show { display:block; }
+
+/* ════════════════════════
+   CHAMPION SCREEN
+════════════════════════ */
+.champion-screen {
+  position:fixed; inset:0; z-index:900;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:0px;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 20%, #1a4a00 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, #000800 0%, transparent 50%),
+    #020602;
+  overflow:hidden;
+}
+.champion-screen.show { display:flex; }
+
+/* Confetti particles */
+.champion-screen::before {
+  content:'';
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 30% 60% at 10% 0%, #39ff1414 0%, transparent 55%),
+    radial-gradient(ellipse 30% 60% at 90% 0%, #ffe60014 0%, transparent 55%),
+    radial-gradient(ellipse 20% 40% at 50% 0%, #ffffff08 0%, transparent 50%);
+}
+
+/* Spotlight sweeps */
+.champion-screen::after {
+  content:'';
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    conic-gradient(from 200deg at 15% 0%, #39ff1409 0deg, transparent 30deg),
+    conic-gradient(from 330deg at 85% 0%, #ffe60009 0deg, transparent 30deg);
+  animation: spotlightSweep 3s ease-in-out infinite alternate;
+}
+@keyframes spotlightSweep {
+  0%   { opacity:.5; transform: scaleX(1); }
+  100% { opacity:1;  transform: scaleX(1.04); }
+}
+
+.champ-fireworks {
+  position:absolute; top:0; left:0; right:0; height:60%;
+  pointer-events:none; overflow:hidden;
+}
+.fw-spark {
+  position:absolute;
+  width:4px; height:4px; border-radius:50%;
+  animation: fwBurst var(--dur) ease-out var(--delay) infinite;
+  opacity:0;
+}
+@keyframes fwBurst {
+  0%   { transform:translate(0,0) scale(1); opacity:1; }
+  80%  { opacity:.6; }
+  100% { transform:translate(var(--tx),var(--ty)) scale(0); opacity:0; }
+}
+
+.champ-top-badge {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:6px; color:var(--mut);
+  text-transform:uppercase; margin-bottom:8px;
+  position:relative; z-index:1;
+  animation: fadeSlideUp .6s ease .1s both;
+}
+
+.champ-trophy-wrap {
+  position:relative; z-index:1;
+  display:flex; flex-direction:column; align-items:center;
+  animation: fadeSlideUp .6s ease .2s both;
+}
+@keyframes fadeSlideUp {
+  from { opacity:0; transform:translateY(30px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.champ-trophy {
+  font-size:clamp(7rem,30vw,11rem);
+  line-height:1;
+  filter:
+    drop-shadow(0 0 40px #ffd70099)
+    drop-shadow(0 0 80px #ffd70055)
+    drop-shadow(0 8px 20px #00000080);
+  animation: trophyFloat 2.5s ease-in-out infinite, trophyIn .8s cubic-bezier(.17,.89,.32,1.28) .3s both;
+}
+@keyframes trophyIn {
+  from { opacity:0; transform:scale(0) rotate(-20deg); }
+  to   { opacity:1; transform:scale(1) rotate(0deg); }
+}
+@keyframes trophyFloat {
+  0%,100% { transform:translateY(0) rotate(-2deg); }
+  50%     { transform:translateY(-18px) rotate(2deg); }
+}
+
+.champ-trophy-shadow {
+  width:120px; height:18px; border-radius:50%;
+  background:#00000055; margin-top:-8px;
+  animation: shadowPulse 2.5s ease-in-out infinite;
+}
+@keyframes shadowPulse {
+  0%,100% { transform:scaleX(1); opacity:.5; }
+  50%     { transform:scaleX(.5); opacity:.18; }
+}
+
+.champ-campeón {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(2.8rem,14vw,5rem);
+  line-height:.95; letter-spacing:4px;
+  color:var(--yel);
+  text-shadow:
+    0 0 30px #ffd70099,
+    0 0 70px #ffd70055,
+    3px 4px 0 #5a3d00;
+  animation: fadeSlideUp .6s ease .5s both, champPulse 2s ease-in-out 1.2s infinite;
+  position:relative; z-index:1;
+}
+@keyframes champPulse {
+  0%,100% { text-shadow:0 0 30px #ffd70099,0 0 70px #ffd70055,3px 4px 0 #5a3d00; }
+  50%     { text-shadow:0 0 50px #ffd700cc,0 0 100px #ffd70088,3px 4px 0 #5a3d00; }
+}
+
+.champ-flag-wrap {
+  position:relative; z-index:1;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  animation: fadeSlideUp .6s ease .7s both;
+  margin-top:4px;
+}
+
+.champ-flag {
+  font-size:clamp(4rem,18vw,7rem);
+  line-height:1;
+  filter:drop-shadow(0 4px 16px #00000060);
+  animation: flagWave 1.8s ease-in-out infinite;
+}
+@keyframes flagWave {
+  0%,100% { transform:rotate(-4deg) scale(1); }
+  50%     { transform:rotate(4deg) scale(1.06); }
+}
+
+.champ-winner-name {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.6rem,8vw,2.6rem);
+  color:#fff;
+  letter-spacing:4px;
+  text-shadow:2px 3px 0 #000, 0 0 30px #ffffff33;
+}
+
+.champ-score {
+  font-family:'DM Mono',monospace;
+  font-size:clamp(1.4rem,7vw,2.2rem);
+  color:var(--ng);
+  letter-spacing:6px;
+  text-shadow:0 0 20px #39ff1466;
+  animation: fadeSlideUp .6s ease .9s both;
+  position:relative; z-index:1;
+  margin-top:4px;
+}
+
+.champ-replay-btn {
+  margin-top:18px;
+  position:relative; z-index:1;
+  animation: fadeSlideUp .6s ease 1.1s both;
+  background:linear-gradient(160deg,#0f220f,#070d07);
+  border:1px solid #39ff1430; border-radius:14px;
+  color:var(--mut); font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.1rem; letter-spacing:4px; cursor:pointer;
+  padding:14px 40px;
+  transition:all .2s;
+  box-shadow:0 5px 0 #000, 0 8px 28px #00000055;
+}
+.champ-replay-btn:hover {
+  border-color:var(--ng); color:var(--ng);
+  box-shadow:0 5px 0 #000, 0 10px 40px #39ff1430, 0 0 0 1px #39ff1428;
+  transform:translateY(-3px);
+}
+
+/* DRAW screen variation */
+.champion-screen.draw-screen .champ-trophy { filter:drop-shadow(0 0 30px #888) drop-shadow(0 8px 20px #00000080); }
+.champion-screen.draw-screen .champ-campeón { color:#aaa; text-shadow:0 0 20px #88888866,3px 4px 0 #222; }
+.champion-screen.draw-screen .champ-score { color:var(--mut); text-shadow:none; }
+
+/* Stars row */
+.champ-stars {
+  font-size:1.8rem; letter-spacing:6px;
+  animation: fadeSlideUp .6s ease .6s both, starsGlow 1.5s ease-in-out 1.2s infinite;
+  position:relative; z-index:1;
+}
+@keyframes starsGlow {
+  0%,100% { filter:drop-shadow(0 0 6px #ffd700aa); }
+  50%     { filter:drop-shadow(0 0 18px #ffd700ff); }
+}
+
+/* ════════════════════════
+   WRAPPER
+════════════════════════ */
+.wrapper {
+  position:relative; z-index:1;
+  display:flex; flex-direction:column; align-items:center;
+  width:100%; max-width:460px; padding:14px;
+}
+
+/* ════════════════════════
+   SCOREBOARD
+════════════════════════ */
+.scoreboard {
+  width:100%;
+  background:linear-gradient(180deg,#0e220e 0%,#09150a 100%);
+  border:1px solid var(--bdr);
+  border-bottom:2px solid var(--ng2);
+  border-radius:20px 20px 0 0;
+  padding:14px 12px 10px;
+  display:grid; grid-template-columns:1fr auto 1fr;
+  align-items:center; gap:4px;
+  position:relative; overflow:hidden;
+  box-shadow:inset 0 1px 0 #39ff1410, 0 2px 20px #00000060;
+}
+/* Neon top line */
+.scoreboard::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,
+    transparent, var(--ng) 25%, var(--yel) 50%, var(--ng) 75%, transparent);
+  box-shadow:0 0 16px var(--ng);
+}
+/* Ghost ball watermark */
+.scoreboard::after {
+  content:'⚽'; position:absolute; right:-8px; top:50%;
+  transform:translateY(-50%) rotate(-15deg);
+  font-size:6rem; opacity:.04; pointer-events:none; line-height:1;
+}
+
+.team { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.team-name {
+  font-family:'Teko',sans-serif; font-size:1rem; font-weight:600;
+  letter-spacing:3px; color:var(--mut);
+  cursor:pointer; transition:color .2s;
+  text-align:center; text-transform:uppercase;
+}
+.team-name:hover { color:var(--txt); }
+.team-name[contenteditable="true"] {
+  outline:1px solid var(--ng); border-radius:4px; padding:0 4px; color:var(--txt);
+}
+.team-score {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:4.6rem; line-height:1; color:#fff;
+  min-width:62px; text-align:center; transition:all .3s;
+  text-shadow:2px 3px 0 #000;
+}
+.team-score.leader {
+  color:var(--ng);
+  text-shadow:0 0 24px #39ff1466, 2px 3px 0 #000;
+  animation:scoreFlash .35s ease;
+}
+@keyframes scoreFlash { 0%{transform:scale(1.4)} 100%{transform:scale(1)} }
+.whose-turn {
+  font-family:'Teko',sans-serif; font-size:.6rem; font-weight:600;
+  letter-spacing:2px; text-transform:uppercase;
+  color:var(--ng); height:14px;
+  text-shadow:0 0 8px #39ff1488;
+}
+
+.center-col { display:flex; flex-direction:column; align-items:center; gap:1px; padding:0 8px; }
+.match-lbl { font-family:'Teko',sans-serif; font-size:.48rem; letter-spacing:3px; color:var(--mut); text-transform:uppercase; }
+.match-clock {
+  font-family:'DM Mono',monospace; font-size:1.25rem;
+  font-weight:500; color:var(--txt); letter-spacing:1px; white-space:nowrap;
+}
+.match-clock .mc { font-size:78%; color:var(--ng2); transition:color .3s; }
+.match-clock.warn  { color:var(--yel); } .match-clock.warn .mc  { color:var(--yel); }
+.match-clock.danger{ color:var(--red); animation:dangerBlink .3s infinite; } .match-clock.danger .mc{ color:var(--red); }
+.match-clock.done  { color:var(--mut); } .match-clock.done .mc  { color:var(--mut); }
+
+.score-sep {
+  font-family:'Teko',sans-serif; font-weight:700; font-size:1rem;
+  letter-spacing:3px; color:#fff;
+  background:linear-gradient(135deg,#1a3a1a,#0d200d);
+  border:1px solid #39ff1428; border-radius:6px;
+  padding:2px 10px; margin-top:2px;
+  text-shadow:0 0 10px #39ff1444;
+  box-shadow:0 0 12px #39ff1411;
+}
+
+/* ════════════════════════
+   CLOCK PANEL
+════════════════════════ */
+.clock-panel {
+  width:100%;
+  background:linear-gradient(180deg,#081308 0%,#040804 100%);
+  border-left:1px solid var(--bdr); border-right:1px solid var(--bdr);
+  display:flex; flex-direction:column; align-items:center;
+  padding:14px 24px 12px; gap:6px; position:relative;
+}
+/* Pitch stripe lines */
+.clock-panel::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(180deg,
+    transparent, transparent 32px, #39ff1406 32px, #39ff1406 33px);
+}
+/* Goal net texture at bottom */
+.clock-panel::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:36px;
+  pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,  #39ff1406 0,#39ff1406 1px, transparent 1px, transparent 14px),
+    repeating-linear-gradient(180deg, #39ff1406 0,#39ff1406 1px, transparent 1px, transparent 14px);
+  opacity:.6;
+}
+
+/* Progress bar */
+.progress-wrap {
+  width:100%; height:7px; background:#060e06;
+  border-radius:4px; overflow:hidden;
+  position:relative; z-index:1; border:1px solid var(--bdr);
+}
+.progress-bar {
+  height:100%; width:0%; border-radius:4px;
+  background:linear-gradient(90deg,#0a8c1e,var(--ng));
+  box-shadow:0 0 12px #39ff1455; transition:background .3s;
+}
+.progress-bar.warn  { background:linear-gradient(90deg,#886600,var(--yel)); box-shadow:0 0 12px #ffe60055; }
+.progress-bar.danger{ background:linear-gradient(90deg,#880011,var(--red)); box-shadow:0 0 12px #ff223355; }
+
+/* Big timer */
+.sw-display {
+  font-family:'DM Mono',monospace;
+  font-size:clamp(3.8rem,20vw,5.8rem);
+  font-weight:500; letter-spacing:5px;
+  color:#0e280e; line-height:1;
+  transition:color .2s, text-shadow .2s;
+  position:relative; z-index:1;
+}
+.sw-display .sw-c { font-size:54%; vertical-align:top; margin-top:9px; display:inline-block; }
+.sw-display.running {
+  color:var(--ng);
+  text-shadow:0 0 25px #39ff1466, 0 0 60px #39ff1433;
+}
+.sw-display.running .sw-c { color:var(--ng); }
+.sw-display.warn   { color:var(--yel); text-shadow:0 0 22px #ffe60066; }
+.sw-display.warn .sw-c { color:var(--yel); }
+.sw-display.danger { color:var(--red); text-shadow:0 0 22px #ff223366; animation:dangerBlink .3s infinite; }
+.sw-display.danger .sw-c { color:var(--red); }
+
+@keyframes dangerBlink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+/* Result label */
+.result-label {
+  font-family:'Teko',sans-serif; font-weight:700;
+  height:64px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  color:transparent; transition:color .3s;
+  position:relative; z-index:1;
+}
+.result-label .r-emoji { font-size:1.8rem; line-height:1; display:block; }
+.result-label .r-text  { font-size:1.05rem; letter-spacing:4px; display:block; line-height:1.1; text-transform:uppercase; }
+.result-label.larguero .r-emoji,
+.result-label.parada   .r-emoji { font-size:2.8rem; }
+.result-label.larguero .r-text,
+.result-label.parada   .r-text  { font-size:1.25rem; letter-spacing:3px; }
+.result-label.gol     { color:var(--ng);  text-shadow:0 0 20px #39ff1488; }
+.result-label.pen     { color:var(--yel); text-shadow:0 0 20px #ffe60088; }
+.result-label.larguero{ color:#ff8c00;    text-shadow:0 0 24px #ff8c0077; }
+.result-label.parada  { color:#00cfff;    text-shadow:0 0 24px #00cfff77; }
+.result-label.miss    { color:var(--mut); }
+.result-label.end     { color:var(--red); text-shadow:0 0 16px #ff223366; }
+
+/* ════════════════════════
+   STOP BUTTON — football shape + glow ring
+════════════════════════ */
+.stop-btn {
+  width:160px; height:160px; border-radius:50%;
+  border:2px solid var(--mut);
+  background:radial-gradient(circle at 38% 30%,#142014,#040804);
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:4px; color:var(--txt);
+  margin:6px 0; position:relative; overflow:hidden;
+  user-select:none; z-index:1;
+  transition:border-color .2s, transform .08s, box-shadow .2s;
+  box-shadow:0 5px 0 #000, 0 8px 30px #00000080;
+}
+/* Glass dome */
+.stop-btn::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 38% 12%,#ffffff14,transparent 50%);
+  border-radius:50%;
+}
+/* Ghost football inside button */
+.stop-btn::after {
+  content:'⚽'; position:absolute;
+  font-size:9rem; opacity:.05; bottom:-18px; right:-18px;
+  pointer-events:none; line-height:1;
+}
+.stop-btn.ready {
+  border-color:var(--ng);
+  background:radial-gradient(circle at 38% 30%,#1c4a1c,#070e07);
+  box-shadow:0 5px 0 #000, 0 8px 30px #00000080,
+             0 0 0 4px #39ff1415, 0 0 35px #39ff1433;
+}
+.stop-btn.running {
+  border-color:var(--ng);
+  animation:pulseRing 1s infinite;
+}
+.stop-btn.disabled { opacity:.28; cursor:default; box-shadow:none; }
+.stop-btn:not(.disabled):hover {
+  transform:scale(1.05);
+  box-shadow:0 5px 0 #000, 0 10px 40px #00000090,
+             0 0 0 6px #39ff1420, 0 0 55px #39ff1455;
+}
+.stop-btn:not(.disabled):active { transform:scale(.9); box-shadow:0 1px 0 #000; }
+@keyframes pulseRing {
+  0%,100%{ box-shadow:0 5px 0 #000,0 8px 30px #00000080,0 0 0 4px #39ff1422,0 0 28px #39ff1433; }
+  50%    { box-shadow:0 5px 0 #000,0 8px 30px #00000080,0 0 0 10px #39ff1410,0 0 65px #39ff1466; }
+}
+.btn-icon  { font-size:2.8rem; line-height:1; }
+.btn-label {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.2rem; letter-spacing:6px;
+  text-shadow:0 0 12px #39ff1444;
+}
+
+.status-row { display:flex; align-items:center; gap:6px; height:16px; position:relative; z-index:1; }
+.sdot { width:6px; height:6px; border-radius:50%; background:var(--mut); transition:background .2s; }
+.sdot.on { background:var(--ng); box-shadow:0 0 8px var(--ng); animation:blinkDot .7s infinite; }
+@keyframes blinkDot { 0%,100%{opacity:1} 50%{opacity:.18} }
+.status-txt { font-family:'Teko',sans-serif; font-size:.72rem; letter-spacing:3px; color:var(--mut); text-transform:uppercase; }
+
+/* ════════════════════════
+   BOTTOM PANEL
+════════════════════════ */
+.bottom-panel {
+  width:100%;
+  background:linear-gradient(180deg,#0e220e,#09150a);
+  border:1px solid var(--bdr); border-top:2px solid #102210;
+  border-radius:0 0 20px 20px;
+  padding:10px 20px 14px;
+  display:flex; align-items:center; justify-content:space-between;
+  box-shadow:0 6px 24px #00000060;
+}
+.abtn {
+  padding:8px 16px; border-radius:8px;
+  border:1px solid var(--bdr); background:transparent;
+  color:var(--mut); font-family:'Teko',sans-serif;
+  font-size:.88rem; font-weight:500; letter-spacing:2px; text-transform:uppercase;
+  cursor:pointer; transition:all .15s;
+}
+.abtn:hover { color:var(--ng); border-color:var(--ng); background:#39ff1410; }
+.abtn:disabled { opacity:.22; cursor:default; }
+.score-summary { font-family:'Teko',sans-serif; font-size:.72rem; letter-spacing:4px; color:var(--mut); text-transform:uppercase; }
+
+/* ════════════════════════
+   HISTORY
+════════════════════════ */
+.history {
+  width:100%; max-width:460px; padding:8px 0 0;
+  display:flex; flex-wrap:wrap; gap:4px; justify-content:center;
+}
+.hchip {
+  font-family:'DM Mono',monospace; font-size:.6rem;
+  padding:3px 8px; border-radius:20px; border:1px solid;
+  animation:chipIn .3s ease forwards; opacity:0;
+}
+@keyframes chipIn { from{opacity:0;transform:scale(.8)} to{opacity:.7;transform:scale(1)} }
+.hg{ border-color:var(--ng);  color:var(--ng);  }
+.hp{ border-color:var(--yel); color:var(--yel); }
+.hm{ border-color:var(--mut); color:var(--mut); }
+
+/* ════════════════════════
+   ESPABILA
+════════════════════════ */
+.espabila-banner {
+  display:none; position:fixed; top:16px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(135deg,#1a0600,#2d0e00);
+  border:1px solid #ff8c00; border-radius:14px;
+  padding:10px 28px; text-align:center; z-index:150;
+  animation:fadeUp .4s ease; white-space:nowrap;
+  box-shadow:0 0 24px #ff8c0044, 0 4px 20px #00000060;
+}
+.espabila-banner.show { display:block; }
+.espabila-title {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.55rem; letter-spacing:5px;
+  color:#ffa500; text-shadow:0 0 16px #ff8c00aa;
+}
+
+/* ════════════════════════
+   HAT-TRICK BANNER
+════════════════════════ */
+.hattrick-banner {
+  display:none; position:fixed; top:16px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(135deg,#001a33,#000d1a);
+  border:1px solid #00aaff; border-radius:14px;
+  padding:10px 28px; text-align:center; z-index:150;
+  animation:fadeUp .4s ease; white-space:nowrap;
+  box-shadow:0 0 28px #00aaff44, 0 4px 20px #00000060;
+}
+.hattrick-banner.show { display:block; }
+.hattrick-title {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.55rem; letter-spacing:5px;
+  color:#00ccff; text-shadow:0 0 16px #00aaff99;
+}
+
+/* ════════════════════════
+   GAME OVER
+════════════════════════ */
+.over-banner {
+  display:none;
+  background:linear-gradient(135deg,#0a1a00,#051000);
+  border:1px solid var(--ng); border-top:2px solid var(--ng);
+  border-radius:16px;
+  padding:18px 28px 20px; text-align:center; margin-top:10px;
+  width:100%; max-width:460px;
+  animation:fadeUp .4s ease;
+  box-shadow:0 0 30px #39ff1422, 0 4px 20px #00000060;
+}
+.over-banner.show { display:block; }
+.over-banner.draw {
+  background:linear-gradient(135deg,#1a0008,#0d0005);
+  border-color:var(--red);
+  box-shadow:0 0 30px #ff223322, 0 4px 20px #00000060;
+}
+.over-title {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.1rem; letter-spacing:5px;
+  color:var(--mut); text-shadow:none; margin-bottom:6px;
+}
+.over-winner-row {
+  display:flex; align-items:center; justify-content:center;
+  gap:12px; margin:4px 0 6px;
+}
+.over-trophy { font-size:2.4rem; line-height:1; filter:drop-shadow(0 0 12px #ffe60088); animation: trophyPop .5s .1s ease both; }
+@keyframes trophyPop { from{transform:scale(0) rotate(-20deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+.over-flag   { font-size:2.2rem; line-height:1; filter:drop-shadow(0 2px 8px #00000060); animation: trophyPop .5s .2s ease both; }
+.over-winner-name {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.6rem,8vw,2.4rem); line-height:1;
+  color:var(--ng); text-shadow:0 0 20px #39ff1466, 2px 3px 0 #000;
+  animation: trophyPop .5s .15s ease both;
+}
+.over-score {
+  font-family:'DM Mono',monospace; font-size:1rem;
+  color:#aaddaa; margin-top:2px; letter-spacing:2px;
+}
+.over-result {
+  font-family:'Teko',sans-serif; font-size:1rem;
+  color:#ff9999; margin-top:4px; letter-spacing:1px;
+}
+
+/* ════════════════════════
+   GOL POPUP
+════════════════════════ */
+.gol-popup {
+  position:fixed; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  pointer-events:none; z-index:300; opacity:0;
+  gap:0;
+}
+.gol-popup.show {
+  animation:golPop 2.2s cubic-bezier(.18,.89,.32,1.28) forwards;
+}
+@keyframes golPop {
+  0%  { opacity:0; transform:scale(.12) rotate(-12deg); }
+  16% { opacity:1; transform:scale(1.22) rotate(3deg); }
+  28% { transform:scale(.93) rotate(-1deg); }
+  40% { transform:scale(1) rotate(0); }
+  75% { opacity:1; }
+  100%{ opacity:0; transform:scale(1.1); }
+}
+.gol-ball {
+  font-size:clamp(4.5rem,22vw,8rem);
+  line-height:1; display:block; text-align:center;
+  filter:drop-shadow(0 0 22px #39ff1488) drop-shadow(0 8px 18px #00000099);
+  animation: golBallBounce 0.55s ease-out both;
+  margin-bottom:8px;
+}
+.gol-ball.pen {
+  filter:drop-shadow(0 0 22px #ffe60088) drop-shadow(0 8px 18px #00000099);
+}
+@keyframes golBallBounce {
+  0%   { transform: translateY(-60px) scale(0.4) rotate(-30deg); opacity:0; }
+  55%  { transform: translateY(8px)   scale(1.15) rotate(10deg);  opacity:1; }
+  75%  { transform: translateY(-10px) scale(0.95) rotate(-4deg); }
+  90%  { transform: translateY(3px)   scale(1.04) rotate(2deg);  }
+  100% { transform: translateY(0)     scale(1)    rotate(0deg);  opacity:1; }
+}
+.gol-text {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(4rem,28vw,9rem);
+  letter-spacing:2px; line-height:1; text-align:center;
+  color:var(--ng);
+  text-shadow:0 0 28px var(--ng), 0 0 70px #39ff1477, 4px 5px 0 #000, -1px -1px 0 #000;
+}
+.gol-text.pen {
+  color:var(--yel);
+  text-shadow:0 0 28px var(--yel), 0 0 70px #ffe60077, 4px 5px 0 #000;
+}
+.gol-stars {
+  font-size:2.2rem; letter-spacing:10px; margin-top:4px; text-align:center;
+  filter:drop-shadow(0 0 10px var(--yel));
+  animation:starsIn .5s .1s ease both;
+}
+@keyframes starsIn { from{opacity:0;transform:scale(0) rotate(-30deg)} to{opacity:1;transform:scale(1) rotate(0)} }
+
+.particle {
+  position:fixed; pointer-events:none; z-index:299;
+  animation:fall 1.6s ease-in forwards; border-radius:2px;
+}
+@keyframes fall {
+  0%  { transform:translateY(-30px) rotate(0deg);   opacity:1; }
+  100%{ transform:translateY(100vh) rotate(720deg); opacity:0; }
+}
+
+/* ════════════════════════
+   PENALTY MODAL
+════════════════════════ */
+.modal-overlay {
+  position:fixed; inset:0; background:#000000cc; z-index:200;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .25s;
+  backdrop-filter:blur(10px);
+}
+.modal-overlay.active { opacity:1; pointer-events:all; }
+.modal-box {
+  background:linear-gradient(160deg,#141400,#0a0a00);
+  border:1px solid #ffe60044; border-top:2px solid var(--yel);
+  border-radius:22px; padding:26px 28px;
+  width:90%; max-width:360px;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  transform:scale(.85); transition:transform .25s;
+  box-shadow:0 0 60px #ffe60018, 0 20px 60px #00000090;
+  position:relative; overflow:hidden;
+}
+/* Ghost goal net in modal */
+.modal-box::after {
+  content:'🥅'; position:absolute; bottom:-12px; right:-12px;
+  font-size:7rem; opacity:.05; pointer-events:none; line-height:1;
+}
+.modal-overlay.active .modal-box { transform:scale(1); }
+.modal-title {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:2.3rem; letter-spacing:5px;
+  color:var(--yel); text-shadow:0 0 20px #ffe60066;
+}
+.modal-stopped { font-family:'DM Mono',monospace; font-size:2.6rem; color:var(--txt); letter-spacing:2px; }
+.modal-stopped .mc { font-size:65%; color:var(--yel); }
+.modal-desc { font-family:'Barlow',sans-serif; font-size:.8rem; color:#998800; text-align:center; line-height:1.6; }
+.parity-btns { display:flex; gap:12px; width:100%; }
+.parity-btn {
+  flex:1; padding:14px 0; border-radius:10px;
+  border:1px solid #ffe60055;
+  background:linear-gradient(135deg,#1e1a00,#0f0d00);
+  color:var(--yel); font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.6rem; letter-spacing:3px;
+  cursor:pointer; transition:all .15s;
+  text-shadow:0 0 12px #ffe60066;
+}
+.parity-btn:hover { border-color:var(--yel); background:#2a2400; box-shadow:0 0 16px #ffe60022; transform:translateY(-2px); }
+.parity-btn:active { transform:translateY(1px); }
+.pen-sub { display:none; flex-direction:column; align-items:center; gap:10px; width:100%; animation:fadeUp .3s ease; }
+.pen-sub.show { display:flex; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+.pen-sub-clock { font-family:'DM Mono',monospace; font-size:2.8rem; color:var(--txt); letter-spacing:3px; }
+.pen-sub-clock .pc { font-size:65%; color:var(--yel); }
+.pen-sub-btn {
+  width:100%; padding:14px 0; border-radius:10px;
+  border:1px solid var(--yel);
+  background:linear-gradient(135deg,#1e1a00,#0f0d00);
+  color:var(--yel); font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.4rem; letter-spacing:4px;
+  cursor:pointer; transition:all .15s; text-shadow:0 0 10px #ffe60055;
+}
+.pen-sub-btn:hover { background:#2a2400; }
+.pen-sub-btn.go {
+  border-color:var(--ng); color:var(--ng);
+  background:linear-gradient(135deg,#0a1a0a,#051005);
+  animation:pulseRing .8s infinite;
+  text-shadow:0 0 10px #39ff1488;
+}
+.modal-result {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.3rem; letter-spacing:4px; min-height:24px; text-align:center;
+}
+.modal-result.win  { color:var(--ng); text-shadow:0 0 16px #39ff1466; }
+.modal-result.lose { color:var(--red); }
+.modal-continue {
+  padding:10px 30px; border-radius:10px;
+  border:1px solid var(--ng2);
+  background:linear-gradient(135deg,#0a1a0a,#051005);
+  color:var(--ng); font-family:'Teko',sans-serif; font-weight:600;
+  font-size:1rem; letter-spacing:3px;
+  cursor:pointer; display:none; transition:all .15s;
+  text-shadow:0 0 8px #39ff1444;
+}
+.modal-continue:hover { background:#0f2a0f; box-shadow:0 0 16px #39ff1422; }
+.modal-continue.show { display:block; }
+
+/* ════════════════════════
+   TUTORIAL SCREEN
+════════════════════════ */
+.tutorial-screen {
+  position:fixed; inset:0; z-index:600;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:flex-start;
+  padding:24px 16px 28px;
+  overflow-y:auto;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% 0%, #0c2e0e 0%, transparent 55%),
+    var(--bg);
+}
+.tutorial-screen.show { display:flex; }
+
+.tutorial-header {
+  display:flex; flex-direction:column; align-items:center;
+  gap:6px; margin-bottom:18px; text-align:center;
+}
+.tutorial-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(2rem,11vw,3.2rem);
+  line-height:.95; color:#fff;
+  text-shadow:3px 4px 0 #000;
+}
+.tutorial-title span { color:var(--ng); text-shadow:0 0 24px #39ff1466,3px 4px 0 #003300; }
+.tutorial-sub {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:4px; color:var(--mut); text-transform:uppercase;
+}
+
+.tutorial-cards {
+  display:flex; flex-direction:column; gap:10px;
+  width:100%; max-width:420px;
+}
+.tcard {
+  background:linear-gradient(160deg,#0f220f,#070d07);
+  border:1px solid #39ff1420; border-radius:14px;
+  padding:14px 16px; display:flex; align-items:flex-start; gap:14px;
+  box-shadow:0 4px 18px #00000040;
+  animation: fadeUp .35s ease both;
+}
+.tcard:nth-child(1){animation-delay:.05s}
+.tcard:nth-child(2){animation-delay:.10s}
+.tcard:nth-child(3){animation-delay:.15s}
+.tcard:nth-child(4){animation-delay:.20s}
+.tcard:nth-child(5){animation-delay:.25s}
+.tcard:nth-child(6){animation-delay:.30s}
+.tcard-icon {
+  font-size:2rem; line-height:1; flex-shrink:0;
+  width:44px; text-align:center;
+}
+.tcard-body { display:flex; flex-direction:column; gap:3px; }
+.tcard-title {
+  font-family:'Teko',sans-serif; font-size:1.05rem; font-weight:700;
+  letter-spacing:3px; color:var(--ng); text-transform:uppercase;
+  text-shadow:0 0 10px #39ff1444; line-height:1;
+}
+.tcard-title.yel { color:var(--yel); text-shadow:0 0 10px #ffe60044; }
+.tcard-title.red { color:var(--red); text-shadow:0 0 10px #ff223344; }
+.tcard-title.blu { color:#00cfff;    text-shadow:0 0 10px #00cfff44; }
+.tcard-title.ora { color:#ffa500;    text-shadow:0 0 10px #ffa50044; }
+.tcard-desc {
+  font-family:'Barlow',sans-serif; font-size:.78rem;
+  color:#99bb99; line-height:1.55;
+}
+.tcard-desc strong { color:var(--txt); font-weight:700; }
+
+.tcard-example {
+  display:flex; gap:6px; flex-wrap:wrap; margin-top:5px;
+}
+.texample {
+  font-family:'DM Mono',monospace; font-size:.65rem;
+  padding:3px 8px; border-radius:20px;
+  border:1px solid #39ff1430; color:var(--ng); background:#061206;
+}
+.texample.yel { border-color:#ffe60030; color:var(--yel); background:#0e0c00; }
+.texample.red { border-color:#ff223330; color:#ff8888;    background:#0e0000; }
+.texample.blu { border-color:#00cfff30; color:#00cfff;    background:#000e0e; }
+
+.tutorial-tip {
+  width:100%; max-width:420px; margin-top:6px;
+  background:linear-gradient(135deg,#1a1a00,#0d0d00);
+  border:1px solid #ffe60025; border-radius:12px;
+  padding:10px 14px;
+  font-family:'Barlow',sans-serif; font-size:.74rem;
+  color:#998800; line-height:1.6; text-align:center;
+}
+.tutorial-tip strong { color:var(--yel); }
+
+.tutorial-play-btn {
+  margin-top:18px; width:100%; max-width:420px;
+  padding:16px 0; border-radius:14px;
+  border:1px solid var(--ng);
+  background:linear-gradient(160deg,#0f220f,#070d07);
+  color:var(--ng); font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.2rem; letter-spacing:5px; cursor:pointer;
+  box-shadow:0 0 24px #39ff1430;
+  text-shadow:0 0 10px #39ff1466;
+  transition:all .2s;
+}
+.tutorial-play-btn:hover {
+  background:#152a15; transform:translateY(-2px);
+  box-shadow:0 0 38px #39ff1450;
+}
+
+/* ── Botón ❓ pequeño en intro (arriba derecha) ── */
+.intro-help-btn {
+  position:absolute; top:16px; right:16px;
+  height:36px; padding:0 12px 0 14px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#0f220f,#070d07);
+  border:1px solid #39ff1430; color:var(--ng);
+  font-size:.85rem; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  gap:7px;
+  box-shadow:0 0 12px #39ff1420, 0 3px 10px #00000050;
+  transition:all .15s; z-index:2;
+  white-space:nowrap;
+}
+.intro-help-btn:hover {
+  border-color:var(--ng); transform:scale(1.05);
+  box-shadow:0 0 22px #39ff1450;
+}
+.intro-help-btn .help-label {
+  font-family:'Teko',sans-serif; font-weight:600;
+  font-size:.78rem; letter-spacing:2px;
+  text-transform:uppercase; color:var(--mut);
+  transition:color .15s;
+}
+.intro-help-btn:hover .help-label { color:var(--ng); }
+
+/* ── Contador de monedas en intro (arriba izquierda) ── */
+.monedas-hud {
+  position:absolute; top:16px; left:16px;
+  display:flex; align-items:center; gap:7px;
+  background:linear-gradient(135deg,#1a1200,#0a0800);
+  border:1px solid #ffe60035; border-radius:20px;
+  padding:6px 14px 6px 10px;
+  box-shadow:0 0 14px #ffe60015, 0 3px 10px #00000050;
+  z-index:2; user-select:none;
+}
+.monedas-icon { font-size:1.1rem; line-height:1; }
+.monedas-count {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.05rem; letter-spacing:2px;
+  color:var(--yel); text-shadow:0 0 8px #ffe60055;
+  min-width:14px; text-align:right;
+}
+.monedas-label {
+  font-family:'Teko',sans-serif; font-size:.68rem;
+  letter-spacing:2px; color:#775500; text-transform:uppercase;
+}
+
+/* ── Flag pick btn — estado bloqueado ── */
+.flag-pick-btn.locked {
+  opacity:.65; cursor:default;
+  border-color:#ff223322;
+  background:linear-gradient(160deg,#1a0505,#0d0202);
+}
+.flag-pick-btn.locked:hover { transform:none; border-color:#ff223322; background:linear-gradient(160deg,#1a0505,#0d0202); }
+.fp-price {
+  font-family:'Teko',sans-serif; font-size:.7rem;
+  letter-spacing:1px; color:#cc4400; margin-top:1px;
+}
+.fp-free {
+  font-family:'Teko',sans-serif; font-size:.7rem;
+  letter-spacing:1px; color:#39ff1466; margin-top:1px;
+}
+
+/* ── Toast de moneda ganada ── */
+.moneda-toast {
+  position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(135deg,#1a1200,#0a0800);
+  border:1px solid var(--yel); border-radius:14px;
+  padding:10px 22px; z-index:9999; text-align:center;
+  box-shadow:0 0 24px #ffe60040, 0 4px 20px #00000080;
+  animation:fadeUp .4s ease; white-space:nowrap;
+  font-family:'Teko',sans-serif;
+}
+
+/* ── Botón 🏅 logros en intro (debajo del ⚙️) ── */
+.intro-logros-btn {
+  position:absolute; top:108px; right:16px;
+  width:36px; height:36px; border-radius:50%;
+  background:linear-gradient(135deg,#0f220f,#070d07);
+  border:1px solid #39ff1430; color:var(--yel);
+  font-size:1rem; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 12px #ffe60015, 0 3px 10px #00000050;
+  transition:all .15s; z-index:2;
+}
+.intro-logros-btn:hover {
+  border-color:var(--yel); transform:scale(1.15);
+  box-shadow:0 0 22px #ffe60040;
+}
+
+/* ════════════════════════
+   LOGROS SCREEN
+════════════════════════ */
+.logros-screen {
+  position:fixed; inset:0; z-index:500;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:flex-start;
+  padding:20px 16px 30px;
+  overflow-y:auto;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% 0%, #1a1200 0%, transparent 55%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, #080500 0%, transparent 50%),
+    var(--bg);
+  gap:16px;
+}
+.logros-screen.show { display:flex; }
+
+.logros-back-btn {
+  align-self:flex-start;
+  background:transparent; border:1px solid #ffe60030;
+  border-radius:10px; padding:7px 16px;
+  color:#998800; font-family:'Teko',sans-serif;
+  font-size:.85rem; letter-spacing:3px; cursor:pointer;
+  transition:all .15s;
+}
+.logros-back-btn:hover { border-color:var(--yel); color:var(--yel); }
+
+.logros-title-wrap { text-align:center; }
+.logros-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.8rem,10vw,3rem);
+  line-height:1; color:#fff;
+  text-shadow:2px 3px 0 #000;
+}
+.logros-title span { color:var(--yel); text-shadow:0 0 24px #ffe60066,2px 3px 0 #5a3d00; }
+.logros-subtitle {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:4px; color:#886600; text-transform:uppercase; margin-top:6px;
+}
+
+.logros-list {
+  display:flex; flex-direction:column; gap:10px;
+  width:100%; max-width:420px;
+}
+.logro-card {
+  display:flex; align-items:center; gap:14px;
+  background:linear-gradient(160deg,#0f0c00,#07050000);
+  border:1px solid #ffe60015; border-radius:14px;
+  padding:14px 16px;
+  transition:all .2s;
+  background:linear-gradient(160deg,#0f0c00,#070500);
+}
+.logro-card.done {
+  border-color:#39ff1430;
+  background:linear-gradient(160deg,#091509,#040c04);
+  box-shadow:0 0 16px #39ff1415;
+}
+.logro-ball {
+  font-size:1.6rem; line-height:1; flex-shrink:0;
+  filter:drop-shadow(0 2px 6px #00000060);
+}
+.logro-body { display:flex; flex-direction:column; gap:2px; flex:1; }
+.logro-name {
+  font-family:'Teko',sans-serif; font-size:1rem; font-weight:700;
+  letter-spacing:3px; color:#ffe600; text-transform:uppercase; line-height:1;
+}
+.logro-card.done .logro-name { color:var(--ng); }
+.logro-desc {
+  font-family:'Barlow',sans-serif; font-size:.74rem;
+  color:#665500; line-height:1.4;
+}
+.logro-card.done .logro-desc { color:#4a8a4a; }
+.logro-status {
+  font-family:'Teko',sans-serif; font-size:.7rem;
+  letter-spacing:2px; color:#443300;
+  text-transform:uppercase; flex-shrink:0;
+}
+.logro-card.done .logro-status { color:#39ff1466; }
+
+.logros-note {
+  font-family:'Barlow',sans-serif; font-size:.7rem;
+  color:#443300; text-align:center; max-width:320px;
+  line-height:1.5; margin-top:4px;
+}
+.logros-reset-btn {
+  margin-top:4px;
+  background:transparent; border:1px solid #ff223330;
+  border-radius:10px; padding:8px 20px;
+  color:#662222; font-family:'Teko',sans-serif;
+  font-size:.8rem; letter-spacing:3px; cursor:pointer;
+  transition:all .15s;
+}
+.logros-reset-btn:hover { border-color:var(--red); color:var(--red); }
+
+/* ── Botón ⚙️ ajustes en intro (debajo del ❓) ── */
+.intro-settings-btn {
+  position:absolute; top:62px; right:16px;
+  width:36px; height:36px; border-radius:50%;
+  background:linear-gradient(135deg,#0f220f,#070d07);
+  border:1px solid #39ff1430; color:var(--mut);
+  font-size:1rem; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 12px #39ff1415, 0 3px 10px #00000050;
+  transition:all .15s; z-index:2;
+}
+.intro-settings-btn:hover {
+  border-color:var(--ng); color:var(--ng); transform:rotate(60deg) scale(1.1);
+  box-shadow:0 0 22px #39ff1440;
+}
+
+/* ════════════════════════
+   SETTINGS MODAL
+════════════════════════ */
+.settings-modal {
+  position:fixed; inset:0; background:#000000cc; z-index:600;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .25s;
+  backdrop-filter:blur(10px);
+}
+.settings-modal.active { opacity:1; pointer-events:all; }
+.settings-box {
+  background:linear-gradient(160deg,#0e220e,#07120a);
+  border:1px solid #39ff1430; border-top:2px solid var(--ng);
+  border-radius:22px; padding:26px 24px 24px;
+  width:92%; max-width:360px;
+  display:flex; flex-direction:column; gap:22px;
+  transform:scale(.88); transition:transform .25s;
+  box-shadow:0 0 50px #39ff1415, 0 20px 60px #00000090;
+}
+.settings-modal.active .settings-box { transform:scale(1); }
+.settings-title {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.6rem; letter-spacing:5px; color:var(--ng);
+  text-shadow:0 0 16px #39ff1455; text-align:center;
+  margin-bottom:-6px;
+}
+
+.settings-row {
+  display:flex; flex-direction:column; gap:8px;
+}
+.settings-label {
+  display:flex; align-items:center; justify-content:space-between;
+}
+.settings-label-txt {
+  font-family:'Teko',sans-serif; font-size:1rem; font-weight:600;
+  letter-spacing:3px; color:var(--mut); text-transform:uppercase;
+}
+.settings-label-val {
+  font-family:'DM Mono',monospace; font-size:.9rem;
+  color:var(--ng); font-weight:500;
+  text-shadow:0 0 8px #39ff1444; min-width:36px; text-align:right;
+}
+
+/* Slider personalizado */
+.settings-slider {
+  -webkit-appearance:none; appearance:none;
+  width:100%; height:6px; border-radius:4px; outline:none; cursor:pointer;
+  background: linear-gradient(90deg, var(--ng) 0%, var(--ng) var(--pct,50%), #1a3a1a var(--pct,50%), #1a3a1a 100%);
+}
+.settings-slider::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none;
+  width:20px; height:20px; border-radius:50%;
+  background:var(--ng); cursor:pointer;
+  box-shadow:0 0 10px #39ff1466, 0 2px 6px #00000060;
+  border:2px solid #000;
+  transition:transform .1s;
+}
+.settings-slider::-webkit-slider-thumb:hover { transform:scale(1.2); }
+.settings-slider::-moz-range-thumb {
+  width:20px; height:20px; border-radius:50%;
+  background:var(--ng); cursor:pointer;
+  box-shadow:0 0 10px #39ff1466; border:2px solid #000;
+}
+.settings-divider {
+  height:1px; background:#39ff1415; border:none; margin:0;
+}
+.settings-save-btn {
+  width:100%; padding:13px 0; border-radius:12px;
+  border:1px solid var(--ng);
+  background:linear-gradient(135deg,#0a1a0a,#051005);
+  color:var(--ng); font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.1rem; letter-spacing:4px; cursor:pointer;
+  box-shadow:0 0 18px #39ff1425; text-shadow:0 0 8px #39ff1455;
+  transition:all .15s;
+}
+.settings-save-btn:hover { background:#0f2a0f; box-shadow:0 0 28px #39ff1440; }
+
+/* ── Botón flotante ❓ ── */
+.help-fab {
+  position:fixed; bottom:22px; right:18px; z-index:120;
+  width:42px; height:42px; border-radius:50%;
+  background:linear-gradient(135deg,#0f220f,#070d07);
+  border:1px solid #39ff1435; color:var(--ng);
+  font-family:'Teko',sans-serif; font-size:1.3rem; font-weight:700;
+  cursor:pointer; display:none;
+  align-items:center; justify-content:center;
+  box-shadow:0 0 16px #39ff1425, 0 4px 12px #00000060;
+  transition:all .15s;
+  text-shadow:0 0 8px #39ff1466;
+}
+.help-fab.show { display:flex; }
+.help-fab:hover {
+  border-color:var(--ng); transform:scale(1.12);
+  box-shadow:0 0 28px #39ff1455, 0 4px 16px #00000070;
+}
+
+/* ── Modal de ayuda in-game ── */
+.help-modal {
+  position:fixed; inset:0; background:#000000cc; z-index:400;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .25s;
+  backdrop-filter:blur(10px);
+}
+.help-modal.active { opacity:1; pointer-events:all; }
+.help-modal-box {
+  background:linear-gradient(160deg,#0e220e,#07120a);
+  border:1px solid #39ff1430; border-top:2px solid var(--ng);
+  border-radius:22px; padding:22px 20px 24px;
+  width:92%; max-width:380px; max-height:88vh;
+  overflow-y:auto;
+  display:flex; flex-direction:column; gap:10px;
+  transform:scale(.88); transition:transform .25s;
+  box-shadow:0 0 50px #39ff1415, 0 20px 60px #00000090;
+}
+.help-modal.active .help-modal-box { transform:scale(1); }
+.help-modal-title {
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.6rem; letter-spacing:5px; color:var(--ng);
+  text-shadow:0 0 16px #39ff1455; text-align:center;
+}
+.help-close-btn {
+  margin-top:6px; width:100%; padding:11px 0; border-radius:10px;
+  border:1px solid #39ff1430;
+  background:linear-gradient(135deg,#0a1a0a,#051005);
+  color:var(--ng); font-family:'Teko',sans-serif; font-weight:600;
+  font-size:1rem; letter-spacing:4px; cursor:pointer;
+  transition:all .15s;
+}
+.help-close-btn:hover { background:#0f2a0f; }
+
+/* ════════════════════════
+   TORNEOS BUTTON (intro accent)
+════════════════════════ */
+.intro-btn-torneos {
+  border-color:#ffd70030;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+}
+.intro-btn-torneos:hover {
+  border-color:#ffd700;
+  box-shadow:0 5px 0 #000, 0 10px 40px #ffd70030, 0 0 0 1px #ffd70028;
+}
+.intro-btn-torneos .intro-btn-icon {
+  background:linear-gradient(135deg,#2a1f00,#100c00);
+  border-color:#ffd70028;
+}
+.intro-btn-torneos .intro-btn-label { color:#ffd700; text-shadow:0 0 18px #ffd70050; }
+
+/* ════════════════════════
+   TORNEOS MENU SCREEN
+════════════════════════ */
+.torneos-screen {
+  position:fixed; inset:0; z-index:500;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:center; gap:28px;
+  transition:opacity .4s ease;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% 0%, #1a1000 0%, transparent 55%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, #020100 0%, transparent 50%),
+    var(--bg);
+}
+.torneos-screen.show { display:flex; }
+.torneos-screen.hide { opacity:0; pointer-events:none; }
+
+.torneos-back-btn {
+  position:absolute; top:20px; left:20px;
+  background:transparent; border:1px solid #ffd70030;
+  border-radius:10px; padding:7px 16px;
+  color:#7a6000; font-family:'Teko',sans-serif;
+  font-size:.85rem; letter-spacing:3px; cursor:pointer;
+  transition:all .15s;
+}
+.torneos-back-btn:hover { border-color:#ffd700; color:#ffd700; }
+
+.torneos-title-wrap { text-align:center; }
+.torneos-main-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(2.8rem,14vw,5rem);
+  line-height:.9; letter-spacing:2px;
+}
+.torneos-main-title .tt1 { display:block; color:#fff; text-shadow:3px 4px 0 #000; }
+.torneos-main-title .tt2 { display:block; color:#ffd700;
+  text-shadow:3px 4px 0 #4a3700, 0 0 30px #ffd70066, 0 0 80px #ffd70033; }
+.torneos-tagline {
+  font-family:'Teko',sans-serif; font-size:.8rem;
+  letter-spacing:5px; color:#7a6000;
+  text-transform:uppercase; margin-top:8px;
+}
+
+.torneos-btns { display:flex; flex-direction:column; gap:14px; width:300px; }
+.torneos-mode-btn {
+  position:relative; border:none; border-radius:16px;
+  cursor:pointer; padding:0; overflow:hidden;
+  border:1px solid #ffd70020;
+  box-shadow:0 5px 0 #000, 0 7px 28px #00000055;
+  transition:transform .12s, box-shadow .12s;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+}
+.torneos-mode-btn::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:45%;
+  background:linear-gradient(180deg,#ffffff0d,transparent);
+  border-radius:16px 16px 0 0; pointer-events:none; z-index:2;
+}
+.torneos-mode-btn:hover {
+  border-color:#ffd700;
+  box-shadow:0 5px 0 #000, 0 10px 40px #ffd70030;
+  transform:translateY(-4px);
+}
+.torneos-mode-btn:active { transform:translateY(2px); box-shadow:0 2px 0 #000; }
+.torneos-mode-btn .intro-btn-inner { position:relative; z-index:1; }
+.torneos-mode-btn .intro-btn-icon {
+  background:linear-gradient(135deg,#2a1f00,#100c00);
+  border:1px solid #ffd70028;
+}
+.torneos-mode-btn .intro-btn-label { color:#ffd700; text-shadow:0 0 18px #ffd70050; }
+.torneos-mode-btn .intro-btn-sub   { color:#7a6000; }
+.torneos-mode-btn .intro-btn-badge { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.12; pointer-events:none; }
+
+/* ════════════════════════
+   DIFFICULTY SCREEN
+════════════════════════ */
+.difficulty-screen {
+  position:fixed; inset:0; z-index:510;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:center; gap:28px;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% 0%, #1a1000 0%, transparent 55%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, #020100 0%, transparent 50%),
+    var(--bg);
+}
+.difficulty-screen.show { display:flex; }
+
+.diff-title-wrap { text-align:center; }
+.diff-main-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(2rem,12vw,3.8rem);
+  line-height:.95; letter-spacing:2px;
+}
+.diff-main-title .dt1 { display:block; color:#fff; text-shadow:3px 4px 0 #000; }
+.diff-main-title .dt2 { display:block; color:#ffd700;
+  text-shadow:3px 4px 0 #4a3700, 0 0 30px #ffd70066; margin-top:4px; }
+.diff-tagline {
+  font-family:'Teko',sans-serif; font-size:.78rem;
+  letter-spacing:5px; color:#7a6000;
+  text-transform:uppercase; margin-top:8px;
+}
+
+.diff-btns { display:flex; flex-direction:column; gap:14px; width:300px; }
+
+/* Botón fácil — verde */
+.diff-btn {
+  position:relative; border:none; border-radius:16px;
+  cursor:pointer; padding:0; overflow:hidden;
+  box-shadow:0 5px 0 #000, 0 7px 28px #00000055;
+  transition:transform .12s, box-shadow .12s;
+}
+.diff-btn::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:45%;
+  background:linear-gradient(180deg,#ffffff0d,transparent);
+  border-radius:16px 16px 0 0; pointer-events:none; z-index:2;
+}
+.diff-btn:active { transform:translateY(2px); box-shadow:0 2px 0 #000; }
+.diff-btn .intro-btn-inner { position:relative; z-index:1; }
+.diff-btn .intro-btn-badge { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.12; pointer-events:none; }
+
+.diff-btn-facil {
+  background:linear-gradient(160deg,#0f220f,#070d07);
+  border:1px solid #39ff1420;
+}
+.diff-btn-facil:hover {
+  border-color:var(--ng);
+  box-shadow:0 5px 0 #000, 0 10px 40px #39ff1430;
+  transform:translateY(-4px);
+}
+.diff-btn-facil .intro-btn-icon { background:linear-gradient(135deg,#183a18,#080e08); border:1px solid #39ff1428; }
+.diff-btn-facil .intro-btn-label { color:var(--ng); text-shadow:0 0 18px #39ff1450; }
+.diff-btn-facil .intro-btn-sub   { color:var(--mut); }
+
+.diff-btn-medio {
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  border:1px solid #ffd70020;
+}
+.diff-btn-medio:hover {
+  border-color:#ffd700;
+  box-shadow:0 5px 0 #000, 0 10px 40px #ffd70030;
+  transform:translateY(-4px);
+}
+.diff-btn-medio .intro-btn-icon { background:linear-gradient(135deg,#2a1f00,#100c00); border:1px solid #ffd70028; }
+.diff-btn-medio .intro-btn-label { color:#ffd700; text-shadow:0 0 18px #ffd70050; }
+.diff-btn-medio .intro-btn-sub   { color:#7a6000; }
+
+.diff-btn-dificil {
+  background:linear-gradient(160deg,#220808,#0d0404);
+  border:1px solid #ff223320;
+}
+.diff-btn-dificil:hover {
+  border-color:var(--red);
+  box-shadow:0 5px 0 #000, 0 10px 40px #ff223330;
+  transform:translateY(-4px);
+}
+.diff-btn-dificil .intro-btn-icon { background:linear-gradient(135deg,#3a0808,#0e0404); border:1px solid #ff223328; }
+.diff-btn-dificil .intro-btn-label { color:var(--red); text-shadow:0 0 18px #ff223350; }
+.diff-btn-dificil .intro-btn-sub   { color:#7a2030; }
+
+/* ════════════════════════
+   COMPETITION SETUP SCREEN
+════════════════════════ */
+.comp-setup-screen {
+  position:fixed; inset:0; z-index:500;
+  display:none; flex-direction:column;
+  align-items:center; padding:20px 16px 30px;
+  overflow-y:auto; gap:16px;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% 0%, #1a1000 0%, transparent 55%),
+    var(--bg);
+}
+.comp-setup-screen.show { display:flex; }
+
+.comp-setup-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.8rem,9vw,2.8rem);
+  color:#ffd700;
+  text-shadow:3px 4px 0 #4a3700, 0 0 30px #ffd70066;
+  text-align:center; margin-top:10px;
+}
+.comp-setup-sub {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:4px; color:#7a6000; text-transform:uppercase;
+  text-align:center; margin-top:-8px;
+}
+
+.comp-teams-list {
+  width:100%; max-width:400px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.comp-team-row {
+  display:flex; align-items:center; gap:12px;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  border:1px solid #ffd70018; border-radius:12px;
+  padding:12px 14px; transition:border-color .2s;
+}
+.comp-team-row.player-row {
+  border-color:#ffd70055;
+  background:linear-gradient(160deg,#1e1600,#0d0900);
+  box-shadow:0 0 16px #ffd70018;
+}
+.comp-team-flag-big {
+  font-size:2.2rem; line-height:1; flex-shrink:0;
+  filter:drop-shadow(0 2px 6px #00000060);
+}
+.comp-team-info {
+  flex:1; display:flex; flex-direction:column; gap:2px;
+}
+.comp-team-name-txt {
+  font-family:'Teko',sans-serif; font-size:1.1rem; font-weight:600;
+  letter-spacing:3px; color:#fff; text-transform:uppercase;
+}
+.comp-you-tag {
+  font-family:'Teko',sans-serif; font-size:.65rem;
+  letter-spacing:3px; color:var(--ng);
+  text-shadow:0 0 8px #39ff1488;
+  text-transform:uppercase;
+}
+.comp-team-actions {
+  display:flex; gap:6px; align-items:center; flex-shrink:0;
+}
+.comp-change-btn {
+  background:linear-gradient(135deg,#1a1200,#0a0800);
+  border:1px solid #ffd70030; border-radius:8px;
+  color:#7a6000; font-size:.85rem;
+  padding:6px 10px; cursor:pointer;
+  transition:all .15s;
+}
+.comp-change-btn:hover { border-color:#ffd700; color:#ffd700; background:#1e1700; }
+.comp-pick-me-btn {
+  background:linear-gradient(135deg,#0a180a,#050d05);
+  border:1px solid #39ff1428; border-radius:8px;
+  color:var(--mut); font-family:'Teko',sans-serif;
+  font-size:.7rem; letter-spacing:2px;
+  padding:6px 10px; cursor:pointer;
+  transition:all .15s; white-space:nowrap;
+}
+.comp-pick-me-btn:hover { border-color:var(--ng); color:var(--ng); background:#0f220f; }
+
+/* Flag picker mini dropdown */
+.flag-picker-overlay {
+  position:fixed; inset:0; z-index:700;
+  display:none; align-items:center; justify-content:center;
+  background:#000000cc; backdrop-filter:blur(6px);
+}
+.flag-picker-overlay.show { display:flex; }
+.flag-picker-box {
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  border:1px solid #ffd70030; border-radius:18px;
+  padding:18px; width:90%; max-width:340px;
+  display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+  max-height:70vh; overflow-y:auto;
+}
+.flag-pick-btn {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:#120e00; border:1px solid #ffd70018; border-radius:10px;
+  padding:10px 6px; cursor:pointer; transition:all .15s;
+}
+.flag-pick-btn:hover { border-color:#ffd700; background:#1e1700; }
+.flag-pick-btn.selected { border-color:#ffd700; background:#1e1700; box-shadow:0 0 10px #ffd70040; }
+.flag-pick-btn .fp-flag { font-size:1.8rem; line-height:1; }
+.flag-pick-btn .fp-name { font-family:'Teko',sans-serif; font-size:.62rem; letter-spacing:2px; color:#7a6000; text-transform:uppercase; }
+
+.comp-team-row.player-row {
+  border-color:#ffd70050;
+  background:linear-gradient(160deg,#1e1600,#0d0900);
+  box-shadow:0 0 12px #ffd70015;
+}
+
+.comp-start-btn {
+  width:100%; max-width:340px; padding:15px 0; border-radius:14px;
+  border:1px solid #ffd70030;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  color:#7a6000; font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.1rem; letter-spacing:4px; cursor:not-allowed;
+  transition:all .2s; margin-top:4px;
+}
+.comp-start-btn:not([disabled]) {
+  border-color:#ffd700; color:#ffd700; cursor:pointer;
+  box-shadow:0 0 20px #ffd70030;
+  text-shadow:0 0 10px #ffd70066;
+}
+.comp-start-btn:not([disabled]):hover {
+  background:#1a1200; transform:translateY(-2px);
+  box-shadow:0 0 30px #ffd70050;
+}
+
+/* ════════════════════════
+   COMPETITION HUD (in-game overlay info)
+════════════════════════ */
+.comp-hud {
+  display:none; position:absolute; top:0; left:0; right:0;
+  background:linear-gradient(180deg,#1a1200ee,transparent);
+  padding:8px 14px 20px;
+  pointer-events:none; z-index:5;
+}
+.comp-hud.show { display:block; }
+.comp-hud-inner {
+  display:flex; align-items:center; justify-content:space-between;
+}
+.comp-hud-label {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:3px; color:#ffd700;
+  text-transform:uppercase;
+  text-shadow:0 0 10px #ffd70066;
+}
+.comp-hud-match {
+  font-family:'Teko',sans-serif; font-size:.65rem;
+  letter-spacing:2px; color:#7a6000; text-transform:uppercase;
+}
+
+/* ════════════════════════
+   LIGA STANDINGS SCREEN
+════════════════════════ */
+.standings-screen {
+  position:fixed; inset:0; z-index:550;
+  display:none; flex-direction:column;
+  align-items:center; padding:20px 16px 30px;
+  overflow-y:auto; gap:14px;
+  background:
+    radial-gradient(ellipse 100% 50% at 50% 0%, #1a1000 0%, transparent 50%),
+    var(--bg);
+}
+.standings-screen.show { display:flex; }
+
+.standings-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.6rem,8vw,2.4rem); color:#ffd700;
+  text-shadow:3px 3px 0 #4a3700, 0 0 24px #ffd70066;
+  text-align:center; margin-top:8px;
+}
+.standings-round-info {
+  font-family:'Teko',sans-serif; font-size:.72rem;
+  letter-spacing:4px; color:#7a6000; text-transform:uppercase;
+}
+
+.standings-table {
+  width:100%; max-width:420px;
+  border-collapse:collapse;
+}
+.standings-table th {
+  font-family:'Teko',sans-serif; font-size:.65rem;
+  letter-spacing:3px; color:#7a6000; text-transform:uppercase;
+  padding:4px 8px; border-bottom:1px solid #ffd70018;
+  text-align:center;
+}
+.standings-table th:first-child { text-align:left; }
+.standings-table td {
+  padding:8px 8px; border-bottom:1px solid #ffd70010;
+  font-family:'Teko',sans-serif; font-size:.95rem;
+  letter-spacing:1px; color:#fff; text-align:center;
+}
+.standings-table td:first-child { text-align:left; }
+.standings-table tr.player-row td { color:var(--ng); }
+.standings-table tr.leader-row td { color:#ffd700; }
+.std-team-cell {
+  display:flex; align-items:center; gap:8px;
+}
+.std-pts {
+  font-weight:700; color:#ffd700;
+  text-shadow:0 0 8px #ffd70044;
+}
+.std-pos { color:#7a6000; min-width:18px; }
+
+.standings-next-btn {
+  width:100%; max-width:340px; padding:14px 0; border-radius:14px;
+  border:1px solid #ffd700; color:#ffd700;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.1rem; letter-spacing:4px; cursor:pointer;
+  transition:all .2s;
+  box-shadow:0 0 20px #ffd70030;
+}
+.standings-next-btn:hover { background:#1a1200; transform:translateY(-2px); }
+
+/* ════════════════════════
+   BRACKET (TORNEO)
+════════════════════════ */
+.bracket-screen {
+  position:fixed; inset:0; z-index:550;
+  display:none; flex-direction:column;
+  align-items:center; padding:20px 16px 30px;
+  overflow-y:auto; gap:14px;
+  background:
+    radial-gradient(ellipse 100% 50% at 50% 0%, #1a1000 0%, transparent 50%),
+    var(--bg);
+}
+.bracket-screen.show { display:flex; }
+
+.bracket-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.6rem,8vw,2.4rem); color:#ffd700;
+  text-shadow:3px 3px 0 #4a3700, 0 0 24px #ffd70066;
+  text-align:center; margin-top:8px;
+}
+
+.bracket-wrap {
+  width:100%; max-width:420px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.bracket-phase-label {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:4px; color:#ffd700; text-transform:uppercase;
+  border-bottom:1px solid #ffd70020; padding-bottom:6px;
+  text-shadow:0 0 10px #ffd70044;
+}
+.bracket-match {
+  display:flex; align-items:center; gap:8px;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  border:1px solid #ffd70020; border-radius:12px;
+  padding:10px 14px;
+}
+.bracket-team {
+  flex:1; font-family:'Teko',sans-serif;
+  font-size:.95rem; letter-spacing:2px;
+  color:#fff; display:flex; align-items:center; gap:6px;
+}
+.bracket-team.winner { color:#ffd700; font-weight:700; }
+.bracket-team.loser  { color:#3a3000; }
+.bracket-team.tbd    { color:#3a3000; }
+.bracket-vs {
+  font-family:'Teko',sans-serif; font-size:.75rem;
+  letter-spacing:3px; color:#7a6000; padding:0 4px;
+}
+.bracket-score {
+  font-family:'DM Mono',monospace; font-size:.85rem;
+  color:#ffd700; letter-spacing:2px; min-width:40px; text-align:center;
+}
+.bracket-current {
+  border-color:#ffd700 !important;
+  box-shadow:0 0 16px #ffd70030;
+}
+
+.bracket-next-btn {
+  width:100%; max-width:340px; padding:14px 0; border-radius:14px;
+  border:1px solid #ffd700; color:#ffd700;
+  background:linear-gradient(160deg,#1a1200,#0a0800);
+  font-family:'Teko',sans-serif; font-weight:700;
+  font-size:1.1rem; letter-spacing:4px; cursor:pointer;
+  transition:all .2s; box-shadow:0 0 20px #ffd70030;
+}
+.bracket-next-btn:hover { background:#1a1200; transform:translateY(-2px); }
+</style>
+</head>
+<body>
+
+<!-- ⚽ FLOATING FOOTBALL DECORATIONS ⚽ -->
+<div class="fb-float" style="top:7%;  left:4%;  font-size:2.4rem;--op-lo:.05;--op-hi:.12;animation-duration:20s;animation-delay:-3s;">⚽</div>
+<div class="fb-float" style="top:15%; right:5%; font-size:1.5rem;--op-lo:.04;--op-hi:.10;animation-duration:16s;animation-delay:-7s;">🧤</div>
+<div class="fb-float" style="top:50%; left:3%;  font-size:3rem;  --op-lo:.04;--op-hi:.10;animation-duration:24s;animation-delay:-1s;">⚽</div>
+<div class="fb-float" style="top:65%; right:4%; font-size:1.8rem;--op-lo:.04;--op-hi:.09;animation-duration:18s;animation-delay:-11s;">🥅</div>
+<div class="fb-float" style="top:82%; left:7%;  font-size:1.4rem;--op-lo:.03;--op-hi:.08;animation-duration:22s;animation-delay:-5s;">🟨</div>
+<div class="fb-float" style="top:38%; right:3%; font-size:2.2rem;--op-lo:.04;--op-hi:.10;animation-duration:19s;animation-delay:-9s;">🧤</div>
+<div class="fb-float" style="top:90%; right:8%; font-size:2rem;  --op-lo:.03;--op-hi:.08;animation-duration:26s;animation-delay:-14s;">⚽</div>
+<div class="fb-float" style="top:28%; left:6%;  font-size:1.2rem;--op-lo:.03;--op-hi:.07;animation-duration:21s;animation-delay:-6s;">🟥</div>
+
+<!-- Pitch centre circle -->
+<div class="pitch-ring"></div>
+
+<!-- TUTORIAL SCREEN (aparece antes de jugar) -->
+<div class="tutorial-screen" id="tutorialScreen">
+  <div class="tutorial-header">
+    <div class="tutorial-title">CÓMO <span>JUGAR</span></div>
+    <div class="tutorial-sub">CronoFútbol — Reglas del juego</div>
+  </div>
+
+  <div class="tutorial-cards" id="tutorialCards">
+
+    <div class="tcard">
+      <div class="tcard-icon">⏱️</div>
+      <div class="tcard-body">
+        <div class="tcard-title">El cronómetro compartido</div>
+        <div class="tcard-desc">Hay <strong>un solo cronómetro</strong> para toda la partida. Va de 0 a 15 segundos y <strong>nunca vuelve a cero</strong> — se pausa entre turnos y continúa desde donde se quedó.</div>
+      </div>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-icon">👆</div>
+      <div class="tcard-body">
+        <div class="tcard-title">Tu turno</div>
+        <div class="tcard-desc">Pulsa <strong>PULSAR</strong> para arrancar el cronómetro. Vuelve a pulsar para pararlo. Lo que pase depende <strong>exactamente</strong> en qué milésima lo detengas.</div>
+      </div>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-icon">⚽</div>
+      <div class="tcard-body">
+        <div class="tcard-title">¡Gol!</div>
+        <div class="tcard-desc">Si paras el crono en un <strong>segundo redondo</strong> (las centésimas marcan .00), ¡es gol directo!</div>
+        <div class="tcard-example">
+          <span class="texample">01.00</span>
+          <span class="texample">05.00</span>
+          <span class="texample">12.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-icon">🟡</div>
+      <div class="tcard-body">
+        <div class="tcard-title yel">¡Penalti!</div>
+        <div class="tcard-desc">Si las centésimas terminan en <strong>10, 20, 30… hasta 90</strong>, tienes un penalti. Elige PAR o IMPAR, luego para un segundo cronómetro intentando que sus centésimas sean lo que elegiste. ¡Si aciertas, gol!</div>
+        <div class="tcard-example">
+          <span class="texample yel">03.20</span>
+          <span class="texample yel">07.50</span>
+          <span class="texample yel">11.80</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-icon">🥅</div>
+      <div class="tcard-body">
+        <div class="tcard-title blu">Especiales</div>
+        <div class="tcard-desc"><strong>.99</strong> → el balón da en el <strong>larguero</strong> 🥅<br><strong>.01</strong> → el portero hace un <strong>paradón</strong> 🧤<br>Cualquier otro número → fallo sin gol.</div>
+        <div class="tcard-example">
+          <span class="texample blu">04.99 → Larguero</span>
+          <span class="texample blu">08.01 → Parada</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-icon">🏆</div>
+      <div class="tcard-body">
+        <div class="tcard-title ora">¿Quién gana?</div>
+        <div class="tcard-desc">Los jugadores se van <strong>turnando</strong>. Cuando el cronómetro llega a los <strong>15 segundos</strong>, el partido termina. Gana quien más goles haya marcado.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tutorial-tip">
+    💡 <strong>Truco:</strong> el cronómetro nunca para en el mismo sitio, así que cada turno hay que calcular cuándo pulsar. ¡Cuanto más preciso seas, más goles metes!
+  </div>
+
+  <button class="tutorial-play-btn" onclick="closeTutorial()">⚽ ¡ENTENDIDO, A JUGAR!</button>
+</div>
+
+<!-- Botón flotante ❓ durante la partida -->
+<button class="help-fab" id="helpFab" onclick="openHelpModal()">?</button>
+
+<!-- Modal de ayuda in-game -->
+<div class="help-modal" id="helpModal" onclick="closeHelpModal(event)">
+  <div class="help-modal-box">
+    <div class="help-modal-title">❓ REGLAS</div>
+    <div class="tutorial-cards" style="gap:8px">
+      <div class="tcard"><div class="tcard-icon">⚽</div><div class="tcard-body"><div class="tcard-title">Gol directo</div><div class="tcard-desc">Para en <strong>.00</strong> exacto → ¡Gol!</div><div class="tcard-example"><span class="texample">01.00 · 07.00 · 14.00</span></div></div></div>
+      <div class="tcard"><div class="tcard-icon">🟡</div><div class="tcard-body"><div class="tcard-title yel">Penalti</div><div class="tcard-desc">Para en <strong>.10 .20 .30… .90</strong> → Penalti. Elige PAR/IMPAR y para el segundo crono.</div></div></div>
+      <div class="tcard"><div class="tcard-icon">🥅</div><div class="tcard-body"><div class="tcard-title blu">Especiales</div><div class="tcard-desc"><strong>.99</strong> Larguero · <strong>.01</strong> Paradón · Resto → Fallo</div></div></div>
+      <div class="tcard"><div class="tcard-icon">🏆</div><div class="tcard-body"><div class="tcard-title ora">Victoria</div><div class="tcard-desc">Más goles cuando el crono llega a <strong>15 segundos</strong>.</div></div></div>
+    </div>
+    <button class="help-close-btn" onclick="closeHelpModal()">✕ CERRAR</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="settings-modal" id="settingsModal" onclick="closeSettingsOutside(event)">
+  <div class="settings-box">
+    <div class="settings-title">⚙️ AJUSTES</div>
+
+    <!-- Volumen murmullo -->
+    <div class="settings-row">
+      <div class="settings-label">
+        <span class="settings-label-txt">🏟️ Murmullo estadio</span>
+        <span class="settings-label-val" id="murmurVal">50</span>
+      </div>
+      <input type="range" class="settings-slider" id="murmurSlider"
+             min="0" max="100" value="50"
+             oninput="onSlider('murmur', this.value)">
+    </div>
+
+    <hr class="settings-divider">
+
+    <!-- Volumen goles/celebración -->
+    <div class="settings-row">
+      <div class="settings-label">
+        <span class="settings-label-txt">🔊 Volumen efectos</span>
+        <span class="settings-label-val" id="sfxVal">55</span>
+      </div>
+      <input type="range" class="settings-slider" id="sfxSlider"
+             min="0" max="100" value="55"
+             oninput="onSlider('sfx', this.value)">
+    </div>
+
+    <hr class="settings-divider">
+
+    <!-- Duración del partido -->
+    <div class="settings-row">
+      <div class="settings-label">
+        <span class="settings-label-txt">⏱️ Duración partido</span>
+        <span class="settings-label-val" id="timeVal">15s</span>
+      </div>
+      <input type="range" class="settings-slider" id="timeSlider"
+             min="5" max="20" value="15" step="1"
+             oninput="onSlider('time', this.value)">
+    </div>
+
+    <button class="settings-save-btn" onclick="saveSettings()">✔ GUARDAR</button>
+  </div>
+</div>
+
+<!-- INTRO SCREEN -->
+<div class="intro-screen" id="introScreen">
+
+  <!-- Contador de monedas arriba izquierda -->
+  <div class="monedas-hud" id="monedasHud">
+    <span class="monedas-icon">🪙</span>
+    <span class="monedas-count" id="monedasCount">0</span>
+    <span class="monedas-label">monedas</span>
+  </div>
+
+  <!-- Botón ❓ pequeño arriba a la derecha -->
+  <button class="intro-help-btn" onclick="openTutorial()"><span class="help-label">¿Cómo se juega?</span>❓</button>
+
+  <!-- Botón ⚙️ ajustes debajo del ❓ -->
+  <button class="intro-settings-btn" onclick="openSettings()">⚙️</button>
+
+  <!-- Botón 🏅 logros debajo del ⚙️ -->
+  <button class="intro-logros-btn" onclick="openLogros()" title="Logros">🏅</button>
+
+  <div class="intro-ball-wrap">
+    <div class="intro-ball">⚽</div>
+    <div class="intro-shadow"></div>
+  </div>
+
+  <div class="intro-title-wrap">
+    <div class="intro-game-title">
+      <span class="t1">CRONO</span><span class="t2">FÚTBOL</span>
+    </div>
+    <div class="intro-deco-row">
+      <span>🥅</span><span>⚽</span><span>🧤</span>
+    </div>
+    <div class="intro-tagline">Elige tu modo de juego</div>
+  </div>
+
+  <div class="intro-btns">
+    <button class="intro-btn" onclick="openFlagsScreen()">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">🏳️</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">EQUIPOS</span>
+          <span class="intro-btn-sub">Elige selección nacional 🌍</span>
+        </div>
+      </div>
+      <div class="intro-btn-badge">🏆</div>
+    </button>
+    <button class="intro-btn" onclick="startMode(1)">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">⚽</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">1 JUGADOR</span>
+          <span class="intro-btn-sub">Tú vs la máquina 🤖</span>
+        </div>
+      </div>
+      <div class="intro-btn-badge">🧤</div>
+    </button>
+    <button class="intro-btn" onclick="startMode(2)">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">🥅</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">2 JUGADORES</span>
+          <span class="intro-btn-sub">Local vs Visitante 👥</span>
+        </div>
+      </div>
+      <div class="intro-btn-badge">⚽</div>
+    </button>
+    <button class="intro-btn intro-btn-torneos" onclick="openTorneosMenu()">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">🏆</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">TORNEOS</span>
+          <span class="intro-btn-sub">Liga · Torneo eliminatorio 🥇</span>
+        </div>
+      </div>
+      <div class="intro-btn-badge">🎖️</div>
+    </button>
+  </div>
+
+</div>
+
+<!-- LOGROS SCREEN -->
+<div class="logros-screen" id="logrosScreen">
+  <button class="logros-back-btn" onclick="closeLogros()">← VOLVER</button>
+  <div class="logros-title-wrap">
+    <div class="logros-title">MIS <span>LOGROS</span></div>
+    <div class="logros-subtitle">Solo en 1 jugador · Torneos · Ligas</div>
+  </div>
+  <div style="font-family:'Teko',sans-serif;font-size:1rem;letter-spacing:3px;color:var(--yel);text-shadow:0 0 10px #ffe60044;" id="logrosMonedasSaldo">🪙 0 monedas disponibles</div>
+  <div class="logros-list" id="logrosList"></div>
+  <div class="logros-note">🏅 Los logros solo se desbloquean jugando en modo 1 jugador, torneo o liga</div>
+  <button class="logros-reset-btn" onclick="resetLogros()">🗑️ Resetear logros</button>
+</div>
+
+<!-- FLAGS SCREEN -->
+<div class="flags-screen" id="flagsScreen">
+  <button class="flags-back-btn" onclick="closeFlagsScreen()">← VOLVER</button>
+  <div class="flags-title-wrap">
+    <div class="flags-title">SELECCIONA<br><span>BANDERA</span></div>
+    <div class="flags-subtitle">Elige la bandera de cada equipo</div>
+  </div>
+  <div class="flags-teams-wrap">
+    <!-- LOCAL -->
+    <div class="flags-team-col">
+      <div class="flags-team-label">LOCAL</div>
+      <div class="flags-preview" id="flagPreview1">
+        <span class="flags-preview-flag" id="flagEmoji1">🏳️</span>
+        <span class="flags-preview-name" id="flagName1">—</span>
+      </div>
+      <div class="flags-list" id="flagsList1">
+        <!-- Se rellena dinámicamente con renderFlagsBtns() -->
+      </div>
+    </div>
+    <!-- VS -->
+    <div class="flags-vs">VS</div>
+    <!-- VISITANTE -->
+    <div class="flags-team-col">
+      <div class="flags-team-label">VISITANTE</div>
+      <div class="flags-preview" id="flagPreview2">
+        <span class="flags-preview-flag" id="flagEmoji2">🏳️</span>
+        <span class="flags-preview-name" id="flagName2">—</span>
+      </div>
+      <div class="flags-list" id="flagsList2">
+        <!-- Se rellena dinámicamente con renderFlagsBtns() -->
+      </div>
+    </div>
+  </div>
+  <button class="flags-confirm-btn" id="flagsConfirmBtn" onclick="confirmFlags()" disabled>✔ CONFIRMAR SELECCIÓN</button>
+  <button class="flags-shop-btn" onclick="openFlagShop()">🛒 COMPRAR BANDERAS · 10🪙 c/u</button>
+</div>
+
+<!-- TIENDA DE BANDERAS -->
+<div class="shop-overlay" id="flagShopOverlay">
+  <div class="shop-box">
+    <button class="shop-back-btn" onclick="closeFlagShop()">← VOLVER</button>
+    <div class="shop-header">
+      <div class="shop-title">TIENDA DE <span>BANDERAS</span></div>
+      <div class="shop-balance" id="shopBalance">🪙 0 monedas</div>
+      <div class="shop-sub">Consigue logros jugando en modo 1 jugador, torneo o liga para ganar monedas</div>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</div>
+
+<!-- TORNEOS MENU SCREEN -->
+<div class="torneos-screen" id="torneosScreen">
+  <button class="torneos-back-btn" onclick="closeTorneosMenu()">← VOLVER</button>
+  <div class="torneos-title-wrap">
+    <div class="torneos-main-title">
+      <span class="tt1">MODO</span><span class="tt2">TORNEO</span>
+    </div>
+    <div class="torneos-tagline">Elige el formato de competición</div>
+  </div>
+  <div class="torneos-btns">
+    <button class="torneos-mode-btn" onclick="openDifficultyScreen('liga')">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">📋</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">LIGA</span>
+          <span class="intro-btn-sub">5 equipos · Todos contra todos · 3pts/1pt/0pts</span>
+        </div>
+      </div>
+      <div class="intro-btn-badge">📊</div>
+    </button>
+    <button class="torneos-mode-btn" onclick="openDifficultyScreen('torneo')">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">🏆</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">TORNEO</span>
+          <span class="intro-btn-sub">5 equipos · Fase previa + Semis + Final 🥇</span>
+        </div>
+      </div>
+      <div class="intro-btn-badge">🥈</div>
+    </button>
+  </div>
+</div>
+
+<!-- DIFFICULTY SCREEN -->
+<div class="difficulty-screen" id="difficultyScreen">
+  <button class="torneos-back-btn" onclick="closeDifficultyScreen()">← VOLVER</button>
+  <div class="diff-title-wrap">
+    <div class="diff-main-title">
+      <span class="dt1">ELIGE</span>
+      <span class="dt2">DIFICULTAD</span>
+    </div>
+    <div class="diff-tagline">¿Cómo de buena es la máquina?</div>
+  </div>
+  <div class="diff-btns">
+    <button class="diff-btn diff-btn-facil" onclick="selectDifficulty('facil')">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">🟢</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">FÁCIL</span>
+          <span class="intro-btn-sub">CPU imprecisa · comete errores</span>
+        </div>
+      </div>
+      <span class="intro-btn-badge">⚽</span>
+    </button>
+    <button class="diff-btn diff-btn-medio" onclick="selectDifficulty('medio')">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">🟡</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">MEDIO</span>
+          <span class="intro-btn-sub">CPU equilibrada · modo clásico</span>
+        </div>
+      </div>
+      <span class="intro-btn-badge">⚽</span>
+    </button>
+    <button class="diff-btn diff-btn-dificil" onclick="selectDifficulty('dificil')">
+      <div class="intro-btn-inner">
+        <div class="intro-btn-icon">🔴</div>
+        <div class="intro-btn-texts">
+          <span class="intro-btn-label">DIFÍCIL</span>
+          <span class="intro-btn-sub">CPU muy precisa · difícil de vencer</span>
+        </div>
+      </div>
+      <span class="intro-btn-badge">⚽</span>
+    </button>
+  </div>
+</div>
+
+<!-- COMPETITION SETUP SCREEN -->
+<div class="comp-setup-screen" id="compSetupScreen">
+  <button class="torneos-back-btn" onclick="closeCompSetup()">← VOLVER</button>
+  <div class="comp-setup-title" id="compSetupTitle">🏆 TORNEO</div>
+  <div class="comp-setup-sub" id="compSetupSub">Configura los 5 equipos</div>
+  <div class="comp-teams-list" id="compTeamsList"></div>
+  <button class="comp-start-btn" id="compStartBtn" onclick="startCompetition()" disabled>▶ COMENZAR</button>
+</div>
+
+<!-- FLAG PICKER OVERLAY -->
+<div class="flag-picker-overlay" id="flagPickerOverlay">
+  <div class="flag-picker-box" id="flagPickerBox"></div>
+</div>
+
+<!-- LIGA STANDINGS SCREEN -->
+<div class="standings-screen" id="standingsScreen">
+  <div class="standings-title" id="standingsTitle">📊 CLASIFICACIÓN</div>
+  <div class="standings-round-info" id="standingsRoundInfo"></div>
+  <table class="standings-table" id="standingsTable">
+    <thead><tr>
+      <th style="text-align:left">Equipo</th>
+      <th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>Pts</th>
+    </tr></thead>
+    <tbody id="standingsTbody"></tbody>
+  </table>
+  <button class="standings-next-btn" id="standingsNextBtn" onclick="standingsNext()">Siguiente partido ▸</button>
+</div>
+
+<!-- BRACKET SCREEN (TORNEO) -->
+<div class="bracket-screen" id="bracketScreen">
+  <div class="bracket-title">🏆 TORNEO</div>
+  <div class="bracket-wrap" id="bracketWrap"></div>
+  <button class="bracket-next-btn" id="bracketNextBtn" onclick="bracketNext()">Siguiente partido ▸</button>
+</div>
+
+<!-- CPU thinking -->
+<div class="cpu-thinking" id="cpuThinking">
+  <div class="cpu-thinking-txt">🤖 Máquina calculando...</div>
+</div>
+
+<!-- GOL popup -->
+<div class="gol-popup" id="golPopup">
+  <div class="gol-ball" id="golBall">⚽</div>
+  <div class="gol-text" id="golText">GOOOL</div>
+  <div class="gol-stars" id="golStars">⭐ ⭐ ⭐</div>
+</div>
+
+<!-- PENALTY MODAL -->
+<div class="modal-overlay" id="penModal">
+  <div class="modal-box">
+    <div class="modal-title">🟡 PENALTI</div>
+    <div class="modal-stopped" id="mStopped">00.<span class="mc">10</span></div>
+    <div class="modal-desc" id="mDesc"></div>
+    <div class="parity-btns" id="parityBtns">
+      <button class="parity-btn" onclick="chooseParity('par')">PAR</button>
+      <button class="parity-btn" onclick="chooseParity('impar')">IMPAR</button>
+    </div>
+    <div class="pen-sub" id="penSub">
+      <div class="pen-sub-clock" id="penSubClock">00.<span class="pc">00</span></div>
+      <button class="pen-sub-btn" id="penSubBtn" onclick="handlePenSubStop()">PULSAR</button>
+    </div>
+    <div class="modal-result" id="mResult"></div>
+    <button class="modal-continue" id="mContinue">Continuar ▸</button>
+  </div>
+</div>
+
+<!-- CHAMPION SCREEN -->
+<div class="champion-screen" id="championScreen">
+  <div class="champ-fireworks" id="champFireworks"></div>
+  <div class="champ-top-badge" id="champTopBadge">⚽ PARTIDO FINALIZADO ⚽</div>
+  <div class="champ-trophy-wrap">
+    <div class="champ-trophy" id="champTrophy">🏆</div>
+    <div class="champ-trophy-shadow"></div>
+  </div>
+  <div class="champ-campeón" id="champTitle">¡CAMPEÓN!</div>
+  <div class="champ-stars" id="champStars">⭐ ⭐ ⭐</div>
+  <div class="champ-flag-wrap">
+    <div class="champ-flag" id="champFlag"></div>
+    <div class="champ-winner-name" id="champName"></div>
+  </div>
+  <div class="champ-score" id="champScore"></div>
+  <button class="champ-replay-btn" onclick="closeChampionScreen()">↺ JUGAR DE NUEVO</button>
+</div>
+
+<div class="wrapper">
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <div class="team">
+      <div class="team-flag" id="t1flag"></div>
+      <div class="team-name" id="t1name" onclick="editName(this)">LOCAL</div>
+      <div class="team-score" id="s1">0</div>
+      <div class="whose-turn" id="wt1">▶ TURNO</div>
+    </div>
+    <div class="center-col">
+      <div class="match-lbl">PARTIDO</div>
+      <div class="match-clock" id="mClock">00.<span class="mc">00</span></div>
+      <div class="score-sep">VS</div>
+    </div>
+    <div class="team">
+      <div class="team-flag" id="t2flag"></div>
+      <div class="team-name" id="t2name" onclick="editName(this)">VISITANTE</div>
+      <div class="team-score" id="s2">0</div>
+      <div class="whose-turn" id="wt2"></div>
+    </div>
+  </div>
+
+  <!-- COMPETITION HUD -->
+  <div class="comp-hud" id="compHud">
+    <div class="comp-hud-inner">
+      <div class="comp-hud-label" id="compHudLabel">🏆 LIGA</div>
+      <div class="comp-hud-match" id="compHudMatch">Jornada 1/10</div>
+    </div>
+  </div>
+
+  <!-- CLOCK PANEL -->
+  <div class="clock-panel">
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="sw-display" id="swDisplay">00.<span class="sw-c" id="swCents">00</span></div>
+    <div class="result-label" id="rLabel"><span class="r-emoji"></span><span class="r-text">—</span></div>
+    <div class="stop-btn ready" id="stopBtn" onclick="handleStop()">
+      <div class="btn-icon">⚽</div>
+      <div class="btn-label" id="btnLbl">PULSAR</div>
+    </div>
+    <div class="status-row">
+      <div class="sdot" id="sdot"></div>
+      <span class="status-txt" id="statusTxt">Turno 1 · LOCAL</span>
+    </div>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom-panel">
+    <button class="abtn" onclick="resetGame()">↺ Reset</button>
+    <div class="score-summary" id="scoreSummary">0 — 0</div>
+    <button class="abtn" id="skipBtn" onclick="manualNext()">Saltar ▸</button>
+  </div>
+</div>
+
+<div class="espabila-banner" id="espabilaBanner">
+  <div class="espabila-title" id="espabilaText">⚠️ ESPABILA</div>
+</div>
+
+<div class="hattrick-banner" id="hattrickBanner">
+  <div class="hattrick-title" id="hattrickText">🎩 HAT-TRICK EN MARCHA</div>
+</div>
+
+<div class="over-banner" id="overBanner">
+  <div class="over-title" id="overTitle">⏰ PARTIDO TERMINADO</div>
+  <div class="over-winner-row" id="overWinnerRow">
+    <div class="over-trophy" id="overTrophy">🏆</div>
+    <div class="over-flag"   id="overFlag"></div>
+    <div class="over-winner-name" id="overWinnerName"></div>
+  </div>
+  <div class="over-score" id="overScore"></div>
+  <div class="over-result" id="overResult"></div>
+</div>
+<div class="history" id="hList"></div>
+
+<script>
+
+// ══════════════════════════════════════════════════
+//  SISTEMA DE MONEDAS
+// ══════════════════════════════════════════════════
+const MONEDAS_POR_LOGRO = 5;
+
+// Selecciones GRATUITAS (siempre desbloqueadas)
+const FREE_FLAGS = new Set(['España','Francia','Alemania','Brasil','Inglaterra']);
+
+function loadMonedas() {
+  try { return parseInt(localStorage.getItem('cronofutbol_monedas') || '0', 10); }
+  catch(e) { return 0; }
+}
+function saveMonedas(n) {
+  try { localStorage.setItem('cronofutbol_monedas', String(n)); } catch(e) {}
+}
+function getMonedas() { return loadMonedas(); }
+
+function addMonedas(n) {
+  const total = loadMonedas() + n;
+  saveMonedas(total);
+  updateMonedasHud();
+  showMonedaToast(n);
+  return total;
+}
+
+function spendMonedas(n) {
+  const current = loadMonedas();
+  if (current < n) return false;
+  saveMonedas(current - n);
+  updateMonedasHud();
+  return true;
+}
+
+function updateMonedasHud() {
+  const el = document.getElementById('monedasCount');
+  if (el) el.textContent = loadMonedas();
+}
+
+function showMonedaToast(n) {
+  const old = document.querySelector('.moneda-toast');
+  if (old) old.remove();
+  const toast = document.createElement('div');
+  toast.className = 'moneda-toast';
+  toast.innerHTML = `
+    <div style="font-size:.65rem;letter-spacing:4px;color:#886600;text-transform:uppercase;margin-bottom:2px;">💰 MONEDAS GANADAS</div>
+    <div style="font-size:1.2rem;letter-spacing:3px;color:var(--yel);text-shadow:0 0 12px #ffe60066;">+${n} 🪙</div>
+  `;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2800);
+}
+
+function isFlagFree(countryName) {
+  return FREE_FLAGS.has(countryName);
+}
+
+function isFlagUnlocked(countryName) {
+  if (isFlagFree(countryName)) return true;
+  try {
+    const raw = localStorage.getItem('cronofutbol_unlocked_flags');
+    const unlocked = raw ? JSON.parse(raw) : [];
+    return unlocked.includes(countryName);
+  } catch(e) { return false; }
+}
+
+function unlockFlag(countryName) {
+  try {
+    const raw = localStorage.getItem('cronofutbol_unlocked_flags');
+    const unlocked = raw ? JSON.parse(raw) : [];
+    if (!unlocked.includes(countryName)) {
+      unlocked.push(countryName);
+      localStorage.setItem('cronofutbol_unlocked_flags', JSON.stringify(unlocked));
+    }
+  } catch(e) {}
+}
+
+// ══════════════════════════════════════════════════
+//  SISTEMA DE LOGROS
+// ══════════════════════════════════════════════════
+const LOGROS_DEF = [
+  {
+    id: 'primer_gol',
+    emoji: '⚽',
+    name: 'Primer gol',
+    desc: 'Marca tu primer gol.',
+  },
+  {
+    id: 'buen_reflejo',
+    emoji: '⏱️',
+    name: 'Buen reflejo',
+    desc: 'Para el cronómetro exactamente en .00 una vez.',
+  },
+  {
+    id: 'preciso',
+    emoji: '🎯',
+    name: 'Preciso',
+    desc: 'Marca 3 goles en total.',
+  },
+  {
+    id: 'en_racha',
+    emoji: '🥅',
+    name: 'En racha',
+    desc: 'Marca 3 goles seguidos sin fallar.',
+  },
+  {
+    id: 'rapido',
+    emoji: '⚡',
+    name: 'Rápido',
+    desc: 'Marca un gol en menos de 2 segundos desde que arranca el crono.',
+  },
+];
+
+// Estado en sesión (se guarda en localStorage)
+let logrosData = {}; // { id: true/false }
+
+function loadLogros() {
+  try {
+    const raw = localStorage.getItem('cronofutbol_logros');
+    logrosData = raw ? JSON.parse(raw) : {};
+  } catch(e) { logrosData = {}; }
+  updateMonedasHud();
+}
+
+function saveLogros() {
+  try { localStorage.setItem('cronofutbol_logros', JSON.stringify(logrosData)); } catch(e) {}
+}
+
+function isLogrosDone(id) { return !!logrosData[id]; }
+
+function unlockLogro(id) {
+  if (logrosData[id]) return; // ya conseguido
+  logrosData[id] = true;
+  saveLogros();
+  addMonedas(MONEDAS_POR_LOGRO); // 🪙 +5 monedas
+  showLogroToast(id);
+}
+
+function showLogroToast(id) {
+  const def = LOGROS_DEF.find(l => l.id === id);
+  if (!def) return;
+  // El toast de monedas ya se muestra por addMonedas, este va encima
+  setTimeout(() => {
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+      position:fixed; bottom:140px; left:50%; transform:translateX(-50%);
+      background:linear-gradient(135deg,#0f1a00,#0a1200);
+      border:1px solid var(--yel); border-radius:14px;
+      padding:10px 20px; z-index:9999; text-align:center;
+      box-shadow:0 0 24px #ffe60040, 0 4px 20px #00000080;
+      animation:fadeUp .4s ease; white-space:nowrap;
+      font-family:'Teko',sans-serif;
+    `;
+    toast.innerHTML = `
+      <div style="font-size:.65rem;letter-spacing:4px;color:#886600;text-transform:uppercase;margin-bottom:2px;">🏅 LOGRO DESBLOQUEADO · +${MONEDAS_POR_LOGRO}🪙</div>
+      <div style="font-size:1.1rem;letter-spacing:3px;color:var(--yel);text-shadow:0 0 12px #ffe60066;">${def.emoji} ${def.name.toUpperCase()}</div>
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+  }, 300);
+}
+
+function openLogros() {
+  renderLogrosList();
+  document.getElementById('logrosScreen').classList.add('show');
+}
+function closeLogros() {
+  document.getElementById('logrosScreen').classList.remove('show');
+}
+function resetLogros() {
+  if (!confirm('¿Seguro que quieres borrar todos los logros y monedas? Las selecciones compradas también se perderán.')) return;
+  logrosData = {};
+  saveLogros();
+  saveMonedas(0);
+  try { localStorage.removeItem('cronofutbol_unlocked_flags'); } catch(e) {}
+  updateMonedasHud();
+  renderLogrosList();
+}
+
+function renderLogrosList() {
+  const list = document.getElementById('logrosList');
+  list.innerHTML = '';
+
+  // Saldo de monedas en la pantalla de logros
+  const saldo = document.getElementById('logrosMonedasSaldo');
+  if (saldo) saldo.textContent = `🪙 ${loadMonedas()} monedas disponibles`;
+
+  LOGROS_DEF.forEach(def => {
+    const achieved = isLogrosDone(def.id);
+    const card = document.createElement('div');
+    card.className = 'logro-card' + (achieved ? ' done' : '');
+    card.innerHTML = `
+      <div class="logro-ball">${achieved ? '🟢⚽' : '🔴⚽'}</div>
+      <div class="logro-body">
+        <div class="logro-name">${def.emoji} ${def.name}</div>
+        <div class="logro-desc">${def.desc}</div>
+      </div>
+      <div class="logro-status">${achieved ? `✓ +${MONEDAS_POR_LOGRO}🪙` : '—'}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// ── Tracking de goles para logros ──
+let sessionGoals    = 0;  // goles totales del jugador (player 1) en la sesión
+let consecutiveGoals = 0; // goles seguidos sin fallar (player 1)
+let lastShotTime    = null; // timestamp del último PULSAR (arranque del crono)
+
+// Comprobar logros tras cada acción del JUGADOR (player 1) en modos válidos
+function isLogroMode() {
+  // Solo 1 jugador, liga o torneo (no 2 jugadores locales)
+  return gameMode === 1 || compActive;
+}
+
+function checkLogros(event) {
+  if (!isLogroMode()) return;
+  if (event === 'goal') {
+    sessionGoals++;
+    consecutiveGoals++;
+    // ⚽ Primer gol
+    if (sessionGoals >= 1) unlockLogro('primer_gol');
+    // 🎯 Preciso — 3 goles totales
+    if (sessionGoals >= 3) unlockLogro('preciso');
+    // 🥅 En racha — 3 seguidos
+    if (consecutiveGoals >= 3) unlockLogro('en_racha');
+    // ⏱️ Buen reflejo — este gol fue en .00 (lo marcamos en goalDirect con flag)
+    // ⚡ Rápido — comprobado en goalDirect con lastShotTime
+  } else if (event === 'miss' || event === 'larguero' || event === 'parada') {
+    consecutiveGoals = 0;
+  }
+}
+
+// Llamar al inicio de cada partida para resetear counters
+function resetLogroCounters() {
+  sessionGoals     = 0;
+  consecutiveGoals = 0;
+  lastShotTime     = null;
+}
+
+// ── State ──
+let clock = { running:false, ms:0, start:0, frame:null };
+let pen   = { running:false, ms:0, start:0, frame:null, choice:null };
+
+let scores  = [0, 0];
+let playerGoals = [0, 0]; // goles individuales por jugador
+let player  = 1;
+let turn    = 1;
+let phase   = 'idle'; // idle | running | penalty | penStop | over
+let gameMode = 0; // 1 = vs CPU, 2 = 2 players
+
+// ── FLAGS STATE ──
+let selectedFlags = { 1: null, 2: null }; // { flag, country }
+
+// ═══════════════════════════════════════════════════
+//  COMPETITION STATE (Liga & Torneo)
+// ═══════════════════════════════════════════════════
+const ALL_FLAGS = [
+  { flag:'🇪🇸', name:'España' },      { flag:'🇦🇷', name:'Argentina' },
+  { flag:'🇧🇷', name:'Brasil' },      { flag:'🇫🇷', name:'Francia' },
+  { flag:'🇩🇪', name:'Alemania' },    { flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', name:'Inglaterra' },
+  { flag:'🇮🇹', name:'Italia' },      { flag:'🇵🇹', name:'Portugal' },
+  { flag:'🇳🇱', name:'Países Bajos' },{ flag:'🇧🇪', name:'Bélgica' },
+  { flag:'🇺🇾', name:'Uruguay' },     { flag:'🇨🇴', name:'Colombia' },
+  { flag:'🇸🇳', name:'Senegal' },     { flag:'🇲🇽', name:'México' },
+  { flag:'🇺🇸', name:'EE.UU.' },      { flag:'🇯🇵', name:'Japón' },
+  { flag:'🇭🇷', name:'Croacia' },     { flag:'🇲🇦', name:'Marruecos' },
+  { flag:'🇨🇭', name:'Suiza' },       { flag:'🇩🇰', name:'Dinamarca' },
+  { flag:'🇸🇪', name:'Suecia' },      { flag:'🇵🇱', name:'Polonia' },
+  { flag:'🇦🇺', name:'Australia' },   { flag:'🇰🇷', name:'Corea del Sur' },
+  { flag:'🇨🇱', name:'Chile' },       { flag:'🇳🇬', name:'Nigeria' },
+  { flag:'🇬🇭', name:'Ghana' },       { flag:'🇨🇲', name:'Camerún' },
+  { flag:'🏳️', name:'Sin bandera' },
+];
+
+let compMode      = null;   // 'liga' | 'torneo'
+let cpuDifficulty = 'medio'; // 'facil' | 'medio' | 'dificil'
+let compTeams  = [];     // [{flag, name, isPlayer}, ...]  (index 0 = TÚ)
+let compActive = false;
+
+// ── Liga state ──
+let ligaStats  = [];  // [{name,flag,pj,g,e,p,gf,gc,pts}, ...]
+let ligaFixtures = []; // [{h,a},...] all round-robin pairs
+let ligaMatchIdx = 0;
+
+// ── Torneo state ──
+// 5 teams: 1 bye, 2 matches in Cuartos/Pre → 2 winners + 2 losers-of-bye → Semis → Final
+// Format: 5 teams: team[4] gets bye, team[0]vs[1], team[2]vs[3] → winners to semis
+// Semi1: bye vs winner1, Semi2: winner2 vs winner3, Final: semi winners
+let torResults = {
+  preMatches: [   // 2 previas
+    {h:0,a:1,scoreH:null,scoreA:null,winner:null},
+    {h:2,a:3,scoreH:null,scoreA:null,winner:null},
+  ],
+  semi1: {h:4,a:null,scoreH:null,scoreA:null,winner:null},  // bye vs winner previa1
+  semi2: {h:null,a:null,scoreH:null,scoreA:null,winner:null}, // winner previa2 vs ?
+  final: {h:null,a:null,scoreH:null,scoreA:null,winner:null},
+};
+let torPhase   = 'pre';  // 'pre' | 'semi' | 'final' | 'done'
+let torPreIdx  = 0;
+
+// ── Current comp match context ──
+let compMatchCtx = null; // {homeIdx, awayIdx, onEnd: fn}
+
+// ═══════════════════════════════════════════════════
+//  TORNEOS MENU
+// ═══════════════════════════════════════════════════
+function openTorneosMenu() {
+  const intro = $('introScreen');
+  intro.classList.add('hide');
+  setTimeout(() => intro.style.display='none', 400);
+  $('torneosScreen').classList.add('show');
+}
+
+function closeTorneosMenu() {
+  $('torneosScreen').classList.remove('show');
+  const intro = $('introScreen');
+  intro.style.display='';
+  intro.classList.remove('hide');
+}
+
+// ═══════════════════════════════════════════════════
+//  COMPETITION SETUP
+// ═══════════════════════════════════════════════════
+let _flagPickerTarget = -1;
+let _playerTeamIdx = 0; // which team slot the human plays as
+
+// ── DIFFICULTY SCREEN ──
+let _pendingCompMode = null; // guardamos el modo hasta elegir dificultad
+
+function openDifficultyScreen(mode) {
+  _pendingCompMode = mode;
+  $('torneosScreen').classList.remove('show');
+  $('difficultyScreen').classList.add('show');
+}
+
+function closeDifficultyScreen() {
+  $('difficultyScreen').classList.remove('show');
+  $('torneosScreen').classList.add('show');
+}
+
+function selectDifficulty(diff) {
+  cpuDifficulty = diff;
+  $('difficultyScreen').classList.remove('show');
+  openCompSetup(_pendingCompMode);
+}
+
+function openCompSetup(mode) {
+  compMode = mode;
+  _playerTeamIdx = 0; // reset player choice
+  $('torneosScreen').classList.remove('show');
+  const screen = $('compSetupScreen');
+  screen.classList.add('show');
+  $('compSetupTitle').textContent = mode === 'liga' ? '📋 LIGA' : '🏆 TORNEO';
+  $('compSetupSub').textContent   = mode === 'liga'
+    ? '5 equipos — Todos contra todos · Elige tu selección'
+    : '5 equipos — Fase previa + Semis + Final · Elige tu selección';
+  renderCompSetupRows();
+  checkCompStart();
+}
+
+function renderCompSetupRows() {
+  const defaults = [
+    {flag:'🇪🇸',name:'ESPAÑA'},    {flag:'🇫🇷',name:'FRANCIA'},
+    {flag:'🇧🇷',name:'BRASIL'},    {flag:'🇩🇪',name:'ALEMANIA'},
+    {flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',name:'INGLATERRA'},
+  ];
+  const list = $('compTeamsList');
+
+  // Preserve current selections if already built
+  const current = [0,1,2,3,4].map(i => {
+    const f = $(`ctflag${i}`), n = $(`ctname${i}`);
+    return f ? {flag: f.textContent, name: n.textContent || n.value || defaults[i].name} : defaults[i];
+  });
+
+  list.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const d = current[i] || defaults[i];
+    const isPlayer = i === _playerTeamIdx;
+    const row = document.createElement('div');
+    row.className = 'comp-team-row' + (isPlayer ? ' player-row' : '');
+    row.innerHTML = `
+      <span class="comp-team-flag-big" id="ctflag${i}">${d.flag}</span>
+      <div class="comp-team-info">
+        <div class="comp-team-name-txt" id="ctname${i}">${d.name}</div>
+        ${isPlayer ? '<div class="comp-you-tag">⚽ TÚ JUEGAS</div>' : ''}
+      </div>
+      <div class="comp-team-actions">
+        ${!isPlayer ? `<button class="comp-pick-me-btn" onclick="setPlayerTeam(${i})" title="Jugar como este equipo">🙋 YO</button>` : ''}
+        <button class="comp-change-btn" onclick="openFlagPicker(${i})" title="Cambiar selección">🔄</button>
+      </div>
+    `;
+    list.appendChild(row);
+  }
+}
+
+function setPlayerTeam(idx) {
+  _playerTeamIdx = idx;
+  renderCompSetupRows();
+}
+
+function closeCompSetup() {
+  $('compSetupScreen').classList.remove('show');
+  $('torneosScreen').classList.add('show');
+}
+
+function checkCompStart() {
+  // Always valid since defaults are pre-filled
+  $('compStartBtn').disabled = false;
+}
+
+function openFlagPicker(teamIdx) {
+  _flagPickerTarget = teamIdx;
+  const box = $('flagPickerBox');
+  box.innerHTML = '';
+
+  // Header con saldo de monedas
+  const header = document.createElement('div');
+  header.style.cssText = 'text-align:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #ffe60020;';
+  header.innerHTML = `
+    <div style="font-family:Teko,sans-serif;font-size:.7rem;letter-spacing:4px;color:#886600;text-transform:uppercase;margin-bottom:4px;">Selección de equipo</div>
+    <div style="font-family:Teko,sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--yel);text-shadow:0 0 10px #ffe60055;" id="fpMonedasHud">🪙 ${loadMonedas()} monedas</div>
+    <div style="font-family:Barlow,sans-serif;font-size:.65rem;color:#554400;margin-top:3px;">Las 5 selecciones principales son gratis · El resto cuesta 10🪙</div>
+  `;
+  box.appendChild(header);
+
+  const currentFlag = $(`ctflag${teamIdx}`) ? $(`ctflag${teamIdx}`).textContent : '';
+
+  ALL_FLAGS.forEach(f => {
+    const free = isFlagFree(f.name);
+    const unlocked = isFlagUnlocked(f.name);
+    const canAfford = loadMonedas() >= 10;
+    const blocked = !unlocked && !canAfford;
+
+    const btn = document.createElement('button');
+    btn.className = 'flag-pick-btn'
+      + (f.flag === currentFlag ? ' selected' : '')
+      + ((!unlocked && !free) ? ' locked' : '');
+
+    let priceTag = '';
+    if (free) {
+      priceTag = `<span class="fp-free">GRATIS</span>`;
+    } else if (unlocked) {
+      priceTag = `<span class="fp-free">✓ DESBLOQUEADA</span>`;
+    } else {
+      priceTag = `<span class="fp-price">${blocked ? '🔒 10🪙' : '10🪙'}</span>`;
+    }
+
+    btn.innerHTML = `<span class="fp-flag">${f.flag}</span><span class="fp-name">${f.name}</span>${priceTag}`;
+
+    btn.onclick = () => {
+      const t = _flagPickerTarget;
+      if (!unlocked && !free) {
+        // Intentar comprar
+        if (!spendMonedas(10)) {
+          // Sin monedas — mostrar aviso
+          const aviso = document.createElement('div');
+          aviso.style.cssText = `
+            position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+            background:linear-gradient(135deg,#1a0000,#0d0000);
+            border:1px solid var(--red);border-radius:14px;
+            padding:18px 28px;z-index:99999;text-align:center;
+            box-shadow:0 0 24px #ff223340;font-family:Teko,sans-serif;
+          `;
+          aviso.innerHTML = `
+            <div style="font-size:1.4rem;margin-bottom:6px;">🔒</div>
+            <div style="font-size:1.1rem;letter-spacing:3px;color:var(--red);margin-bottom:4px;">SIN MONEDAS</div>
+            <div style="font-size:.75rem;letter-spacing:2px;color:#883333;">Necesitas 10🪙 · Consigue logros para ganarlas</div>
+          `;
+          document.body.appendChild(aviso);
+          setTimeout(() => aviso.remove(), 2200);
+          return;
+        }
+        // Compra exitosa — desbloquear
+        unlockFlag(f.name);
+        // Actualizar HUD dentro del picker
+        const fpHud = document.getElementById('fpMonedasHud');
+        if (fpHud) fpHud.textContent = `🪙 ${loadMonedas()} monedas`;
+        updateMonedasHud();
+        // Actualizar el botón
+        btn.classList.remove('locked');
+        btn.querySelector('.fp-price').outerHTML = `<span class="fp-free">✓ DESBLOQUEADA</span>`;
+        // Mostrar mini confirmación
+        const ok = document.createElement('div');
+        ok.style.cssText = `
+          position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+          background:linear-gradient(135deg,#001a00,#000d00);
+          border:1px solid var(--ng);border-radius:14px;
+          padding:14px 24px;z-index:99999;text-align:center;
+          box-shadow:0 0 24px #39ff1430;font-family:Teko,sans-serif;
+        `;
+        ok.innerHTML = `
+          <div style="font-size:1.2rem;margin-bottom:4px;">✅</div>
+          <div style="font-size:1rem;letter-spacing:3px;color:var(--ng);">${f.flag} ${f.name.toUpperCase()}</div>
+          <div style="font-size:.7rem;color:#39ff1466;letter-spacing:2px;margin-top:2px;">DESBLOQUEADA · -10🪙</div>
+        `;
+        document.body.appendChild(ok);
+        setTimeout(() => ok.remove(), 1800);
+      }
+      // Asignar al equipo
+      $(`ctflag${t}`).textContent = f.flag;
+      $(`ctname${t}`).textContent = f.name.toUpperCase();
+      $('flagPickerOverlay').classList.remove('show');
+    };
+    box.appendChild(btn);
+  });
+
+  $('flagPickerOverlay').classList.add('show');
+  $('flagPickerOverlay').onclick = e => {
+    if (e.target === $('flagPickerOverlay')) $('flagPickerOverlay').classList.remove('show');
+  };
+}
+
+function startCompetition() {
+  // Build teams array — player team is _playerTeamIdx, but we reorder so player is always index 0
+  const rawTeams = [0,1,2,3,4].map(i => ({
+    flag: $(`ctflag${i}`).textContent,
+    name: $(`ctname${i}`).textContent.trim().toUpperCase(),
+    isPlayer: i === _playerTeamIdx,
+  }));
+
+  // Put player team first, rest follow in order
+  const playerTeam = rawTeams.splice(_playerTeamIdx, 1)[0];
+  compTeams = [playerTeam, ...rawTeams];
+
+  $('compSetupScreen').classList.remove('show');
+  compActive = true;
+
+  if (compMode === 'liga') startLiga();
+  else startTorneo();
+}
+
+// ═══════════════════════════════════════════════════
+//  LIGA
+// ═══════════════════════════════════════════════════
+function startLiga() {
+  // Init stats
+  ligaStats = compTeams.map(t => ({...t, pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0}));
+
+  // Generate all round-robin pairs (n=5 → 10 matches)
+  ligaFixtures = [];
+  for (let h = 0; h < 5; h++)
+    for (let a = 0; a < 5; a++)
+      if (h !== a) ligaFixtures.push({h, a});
+
+  // Shuffle so order is varied (keep player's matches spread)
+  ligaFixtures.sort(() => Math.random()-.5);
+  ligaMatchIdx = 0;
+
+  startMurmur();
+  playNextLigaMatch();
+}
+
+function playNextLigaMatch() {
+  if (ligaMatchIdx >= ligaFixtures.length) {
+    showLigaFinal();
+    return;
+  }
+  const {h, a} = ligaFixtures[ligaMatchIdx];
+  const isPlayerMatch = (h === 0 || a === 0);
+  const matchNum = ligaMatchIdx + 1;
+
+  // Show standings first
+  renderStandings(
+    `Jornada ${matchNum}/${ligaFixtures.length} — ${compTeams[h].flag}${compTeams[h].name} vs ${compTeams[a].flag}${compTeams[a].name}`,
+    isPlayerMatch ? `▶ JUGAR PARTIDO` : `▶ SIMULAR PARTIDO`
+  );
+  $('standingsScreen').classList.add('show');
+  $('standingsNextBtn').onclick = () => {
+    $('standingsScreen').classList.remove('show');
+    if (isPlayerMatch) {
+      launchCompMatch(h, a, (scoreH, scoreA) => {
+        applyLigaResult(h, a, scoreH, scoreA);
+        ligaMatchIdx++;
+        playNextLigaMatch();
+      });
+    } else {
+      // Simulate CPU vs CPU
+      const [scoreH, scoreA] = simulateScore();
+      applyLigaResult(h, a, scoreH, scoreA);
+      ligaMatchIdx++;
+      playNextLigaMatch();
+    }
+  };
+}
+
+function simulateScore() {
+  const goals = [0,0,0,1,1,1,1,2,2,3];
+  return [goals[Math.floor(Math.random()*goals.length)], goals[Math.floor(Math.random()*goals.length)]];
+}
+
+function applyLigaResult(h, a, scoreH, scoreA) {
+  const sh = ligaStats[h], sa = ligaStats[a];
+  sh.pj++; sa.pj++;
+  sh.gf += scoreH; sh.gc += scoreA;
+  sa.gf += scoreA; sa.gc += scoreH;
+  if (scoreH > scoreA)      { sh.g++; sh.pts+=3; sa.p++; }
+  else if (scoreA > scoreH) { sa.g++; sa.pts+=3; sh.p++; }
+  else                      { sh.e++; sh.pts+=1; sa.e++; sa.pts+=1; }
+}
+
+function renderStandings(roundInfo, btnLabel) {
+  $('standingsRoundInfo').textContent = roundInfo;
+  $('standingsNextBtn').textContent   = btnLabel + ' ▸';
+
+  // Sort by pts, then gd, then gf
+  const sorted = [...ligaStats].sort((a,b) =>
+    b.pts-a.pts || (b.gf-b.gc)-(a.gf-a.gc) || b.gf-a.gf
+  );
+  const tbody = $('standingsTbody');
+  tbody.innerHTML = '';
+  sorted.forEach((t, i) => {
+    const tr = document.createElement('tr');
+    if (t.isPlayer) tr.classList.add('player-row');
+    if (i === 0) tr.classList.add('leader-row');
+    tr.innerHTML = `
+      <td><div class="std-team-cell"><span class="std-pos">${i+1}</span>${t.flag} ${t.name}</div></td>
+      <td>${t.pj}</td><td>${t.g}</td><td>${t.e}</td><td>${t.p}</td>
+      <td>${t.gf}</td><td>${t.gc}</td>
+      <td class="std-pts">${t.pts}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function showLigaFinal() {
+  const sorted = [...ligaStats].sort((a,b) =>
+    b.pts-a.pts || (b.gf-b.gc)-(a.gf-a.gc) || b.gf-a.gf
+  );
+  renderStandings('🏁 CLASIFICACIÓN FINAL', '🏆 VER CAMPEÓN');
+  $('standingsScreen').classList.add('show');
+  $('standingsNextBtn').onclick = () => {
+    $('standingsScreen').classList.remove('show');
+    const winner = sorted[0];
+    setTimeout(() => {
+      showChampionScreen(winner.name, winner.flag, winner.pts, sorted[1].pts, false, true);
+    }, 400);
+  };
+}
+
+// ═══════════════════════════════════════════════════
+//  TORNEO
+// ═══════════════════════════════════════════════════
+function startTorneo() {
+  // Reset bracket
+  torResults = {
+    preMatches: [
+      {h:0,a:1,scoreH:null,scoreA:null,winner:null},
+      {h:2,a:3,scoreH:null,scoreA:null,winner:null},
+    ],
+    semi1: {h:4,a:null,scoreH:null,scoreA:null,winner:null},
+    semi2: {h:null,a:null,scoreH:null,scoreA:null,winner:null},
+    final: {h:null,a:null,scoreH:null,scoreA:null,winner:null},
+  };
+  torPhase  = 'pre';
+  torPreIdx = 0;
+  startMurmur();
+  showBracketAndPlay();
+}
+
+function showBracketAndPlay() {
+  renderBracket();
+  $('bracketScreen').classList.add('show');
+
+  // Set next button action
+  $('bracketNextBtn').onclick = () => {
+    $('bracketScreen').classList.remove('show');
+    playNextTorneoMatch();
+  };
+
+  // Label button
+  let lbl = 'Siguiente partido ▸';
+  if (torPhase === 'done') lbl = '🏆 Ver campeón';
+  $('bracketNextBtn').textContent = lbl;
+  $('bracketNextBtn').style.display = torPhase === 'done' ? '' : '';
+}
+
+function renderBracket() {
+  const wrap = $('bracketWrap');
+  wrap.innerHTML = '';
+
+  const T = compTeams;
+
+  // ── PREVIAS / FASE PREVIA ──
+  const previaLabel = document.createElement('div');
+  previaLabel.className = 'bracket-phase-label';
+  previaLabel.textContent = '⚔️ RONDA PREVIA — Clasificación para Semis';
+  wrap.appendChild(previaLabel);
+
+  // Only preMatches[0] is the "previa" (team0 vs team1)
+  // preMatches[1] (team2 vs team3) is Semi2, shown below
+  const m0 = torResults.preMatches[0];
+  {
+    const isCurrent = torPhase === 'pre' && torPreIdx === 0 && m0.winner === null;
+    const div = document.createElement('div');
+    div.className = 'bracket-match' + (isCurrent ? ' bracket-current' : '');
+    const hTeam = T[m0.h], aTeam = T[m0.a];
+    const hWin  = m0.winner === m0.h, aWin = m0.winner === m0.a;
+    div.innerHTML = `
+      <div class="bracket-team ${m0.winner!==null&&!hWin?'loser':hWin?'winner':''}">${hTeam.flag} ${hTeam.name}</div>
+      <div class="bracket-vs">VS</div>
+      <div class="bracket-team ${m0.winner!==null&&!aWin?'loser':aWin?'winner':''}">${aTeam.flag} ${aTeam.name}</div>
+      <div class="bracket-score">${m0.scoreH!==null?m0.scoreH+'-'+m0.scoreA:''}</div>
+    `;
+    wrap.appendChild(div);
+  }
+
+  // ── SEMIS ──
+  const semisLabel = document.createElement('div');
+  semisLabel.className = 'bracket-phase-label';
+  semisLabel.style.marginTop = '10px';
+  semisLabel.textContent = '🥈 SEMIFINALES';
+  wrap.appendChild(semisLabel);
+
+  // Semi 1: equipo bye (4) vs ganador previa 1
+  const s1 = torResults.semi1;
+  const s1H = s1.h !== null ? T[s1.h] : null;
+  const s1A = s1.a !== null ? T[s1.a] : null;
+  const s1Current = torPhase === 'semi' && s1.winner === null && s1.a !== null;
+  const s1Div = document.createElement('div');
+  s1Div.className = 'bracket-match' + (s1Current ? ' bracket-current' : '');
+  s1Div.innerHTML = `
+    <div class="bracket-team ${s1.winner===s1.h?'winner':s1.winner!==null?'loser':''}">${s1H?s1H.flag+' '+s1H.name:`${T[4].flag} ${T[4].name} (bye)`}</div>
+    <div class="bracket-vs">VS</div>
+    <div class="bracket-team ${s1.winner===s1.a?'winner':s1.winner!==null&&s1.a!==null?'loser':'tbd'}">${s1A?s1A.flag+' '+s1A.name:'Por definir'}</div>
+    <div class="bracket-score">${s1.scoreH!==null?s1.scoreH+'-'+s1.scoreA:''}</div>
+  `;
+  wrap.appendChild(s1Div);
+
+  // Semi 2: team2 vs team3 (was preMatch[1], treated as semi directly)
+  const s2 = torResults.semi2;
+  // After previas phase: s2.h and s2.a are set. Before that, use preMatches[1]
+  const m1 = torResults.preMatches[1];
+  const s2DisplayH = s2.h !== null ? T[s2.h] : (m1 ? T[m1.h] : null);
+  const s2DisplayA = s2.a !== null ? T[s2.a] : (m1 ? T[m1.a] : null);
+  const s1done = s1.winner !== null;
+  const s2Current = torPhase === 'semi' && s1done && s2.winner === null && s2.h !== null;
+  const s2preIsCurrent = torPhase === 'pre' && torPreIdx === 1 && m1.winner === null;
+  const s2Div = document.createElement('div');
+  s2Div.className = 'bracket-match' + ((s2Current||s2preIsCurrent) ? ' bracket-current' : '');
+  const s2scoreStr = (s2.scoreH!==null&&s2.winner!==null) ? s2.scoreH+'-'+s2.scoreA :
+                     (m1.scoreH!==null ? m1.scoreH+'-'+m1.scoreA : '');
+  s2Div.innerHTML = `
+    <div class="bracket-team ${s2.winner===s2.h||(m1.winner===m1.h&&torPhase==='pre'&&torPreIdx>1)?'winner':s2.winner!==null||m1.winner!==null?'loser':'tbd'}">${s2DisplayH?s2DisplayH.flag+' '+s2DisplayH.name:'Por definir'}</div>
+    <div class="bracket-vs">VS</div>
+    <div class="bracket-team ${s2.winner===s2.a||(m1.winner===m1.a&&torPhase==='pre'&&torPreIdx>1)?'winner':s2.winner!==null||m1.winner!==null?'loser':'tbd'}">${s2DisplayA?s2DisplayA.flag+' '+s2DisplayA.name:'Por definir'}</div>
+    <div class="bracket-score">${s2scoreStr}</div>
+  `;
+  wrap.appendChild(s2Div);
+
+  // ── FINAL ──
+  const finalLabel = document.createElement('div');
+  finalLabel.className = 'bracket-phase-label';
+  finalLabel.style.marginTop = '10px';
+  finalLabel.textContent = '🏆 GRAN FINAL';
+  wrap.appendChild(finalLabel);
+
+  const f = torResults.final;
+  const fH = f.h !== null ? T[f.h] : null;
+  const fA = f.a !== null ? T[f.a] : null;
+  const fCurrent = torPhase === 'final' && f.winner === null;
+  const fDiv = document.createElement('div');
+  fDiv.className = 'bracket-match' + (fCurrent ? ' bracket-current' : '');
+  fDiv.innerHTML = `
+    <div class="bracket-team ${f.winner===f.h?'winner':f.winner!==null?'loser':'tbd'}">${fH?fH.flag+' '+fH.name:'Por definir'}</div>
+    <div class="bracket-vs">VS</div>
+    <div class="bracket-team ${f.winner===f.a?'winner':f.winner!==null&&f.a!==null?'loser':'tbd'}">${fA?fA.flag+' '+fA.name:'Por definir'}</div>
+    <div class="bracket-score">${f.scoreH!==null?f.scoreH+'-'+f.scoreA:''}</div>
+  `;
+  wrap.appendChild(fDiv);
+}
+
+function playNextTorneoMatch() {
+  if (torPhase === 'pre') {
+    const m = torResults.preMatches[torPreIdx];
+    const isPlayer = m.h === 0 || m.a === 0;
+    const phaseLbl = torPreIdx === 0 ? 'Ronda previa' : 'Semifinal 2';
+    // Update HUD label for second match
+    if ($('compHudMatch')) $('compHudMatch').textContent = phaseLbl;
+    if (isPlayer) {
+      launchCompMatch(m.h, m.a, (scoreH, scoreA) => {
+        finalizeTorneoMatch(m, scoreH, scoreA);
+        advanceTorneoPhase();
+      });
+    } else {
+      const s = simulateTorneoScore();
+      finalizeTorneoMatch(m, s[0], s[1]);
+      advanceTorneoPhase();
+    }
+  } else if (torPhase === 'semi') {
+    const s1 = torResults.semi1, s2 = torResults.semi2;
+    const nextMatch = s1.winner === null ? s1 : s2;
+    const isPlayer  = nextMatch.h === 0 || nextMatch.a === 0;
+    if (isPlayer) {
+      launchCompMatch(nextMatch.h, nextMatch.a, (scoreH, scoreA) => {
+        finalizeTorneoMatch(nextMatch, scoreH, scoreA);
+        advanceTorneoPhase();
+      });
+    } else {
+      const s = simulateTorneoScore();
+      finalizeTorneoMatch(nextMatch, s[0], s[1]);
+      advanceTorneoPhase();
+    }
+  } else if (torPhase === 'final') {
+    const f = torResults.final;
+    const isPlayer = f.h === 0 || f.a === 0;
+    if (isPlayer) {
+      launchCompMatch(f.h, f.a, (scoreH, scoreA) => {
+        finalizeTorneoMatch(f, scoreH, scoreA);
+        torPhase = 'done';
+        showBracketAndPlay();
+      });
+    } else {
+      const s = simulateTorneoScore();
+      finalizeTorneoMatch(f, s[0], s[1]);
+      torPhase = 'done';
+      showBracketAndPlay();
+    }
+  } else if (torPhase === 'done') {
+    $('bracketScreen').classList.remove('show');
+    const winner = compTeams[torResults.final.winner];
+    const f = torResults.final;
+    const scoreStr = typeof f.scoreH === 'string' ? f.scoreH : f.scoreH; // may have '(p)'
+    setTimeout(() => showChampionScreen(winner.name, winner.flag, f.scoreH, f.scoreA, false, false, true), 400);
+  }
+}
+
+function simulateTorneoScore() {
+  // No draws allowed in torneo
+  let h, a;
+  do { [h,a] = simulateScore(); } while (h === a);
+  return [h, a];
+}
+
+function finalizeTorneoMatch(m, scoreH, scoreA) {
+  m.scoreH = scoreH; m.scoreA = scoreA;
+  // Torneo: si empate, penalty shootout simulado (winner aleatorio)
+  if (scoreH === scoreA) {
+    m.winner = Math.random() < 0.5 ? m.h : m.a;
+    m.scoreH += ' (p)'; // just visual
+  } else {
+    m.winner = scoreH > scoreA ? m.h : m.a;
+  }
+}
+
+function advanceTorneoPhase() {
+  if (torPhase === 'pre') {
+    torPreIdx++;
+    if (torPreIdx >= torResults.preMatches.length) {
+      // Bracket structure:
+      // Pre1: team0 vs team1 → 1 winner
+      // Pre2: team2 vs team3 → treated as Semi2 directly (team4 gets bye)
+      // Semi1: team4(bye) vs pre1-winner
+      // Semi2: team2 vs team3 (= preMatch[1])
+      // Final: semi1-winner vs semi2-winner
+      torPhase = 'semi';
+      torResults.semi1.a = torResults.preMatches[0].winner; // bye(team4) vs pre-winner
+      torResults.semi2.h = torResults.preMatches[1].h;      // team2 (played as Semi2)
+      torResults.semi2.a = torResults.preMatches[1].a;      // team3
+    }
+    showBracketAndPlay();
+  } else if (torPhase === 'semi') {
+    const s1 = torResults.semi1, s2 = torResults.semi2;
+    if (s1.winner !== null && s2.winner !== null) {
+      torResults.final.h = s1.winner;
+      torResults.final.a = s2.winner;
+      torPhase = 'final';
+    }
+    showBracketAndPlay();
+  }
+}
+
+function bracketNext() {
+  // handled via $('bracketNextBtn').onclick set in showBracketAndPlay
+}
+
+function standingsNext() {
+  // handled via $('standingsNextBtn').onclick
+}
+
+// ═══════════════════════════════════════════════════
+//  LAUNCH COMPETITION MATCH (shared)
+// ═══════════════════════════════════════════════════
+function launchCompMatch(homeIdx, awayIdx, onEnd) {
+  compMatchCtx = { homeIdx, awayIdx, onEnd };
+  const home = compTeams[homeIdx], away = compTeams[awayIdx];
+
+  // Setup game — siempre 1 jugador vs CPU en competición
+  gameMode = 1;
+
+  // Set names and flags
+  $('t1name').textContent = home.name;
+  $('t2name').textContent = away.name;
+  $('t1name').style.pointerEvents = 'none';
+  $('t2name').style.pointerEvents = 'none';
+  $('t1flag').textContent = home.flag;
+  $('t2flag').textContent = away.flag;
+
+  // Set player perspective
+  // Player is always index 0 in compTeams
+  // If player is home (homeIdx===0) → player=1 in game
+  // If player is away (awayIdx===0) → player=2 in game (CPU goes first)
+  if (awayIdx === 0) {
+    // Swap: put player's team as "local" visually, swap scores
+    $('t1name').textContent = away.name;
+    $('t2name').textContent = home.name;
+    $('t1flag').textContent = away.flag;
+    $('t2flag').textContent = home.flag;
+  }
+
+  // Update HUD
+  $('compHud').classList.add('show');
+  $('compHudLabel').textContent = compMode === 'liga' ? '📋 LIGA' : '🏆 TORNEO';
+  const matchN = compMode === 'liga' ? `Partido ${ligaMatchIdx+1}/${ligaFixtures.length}` :
+                 torPhase === 'pre' ? `Ronda previa ${torPreIdx+1}` :
+                 torPhase === 'semi' ? 'Semifinal' : 'Gran Final';
+  $('compHudMatch').textContent = matchN;
+
+  // Show game UI
+  const intro = $('introScreen');
+  intro.style.display = 'none';
+  $('helpFab').classList.add('show');
+  startMurmur();
+  resetForCompMatch();
+}
+
+function resetForCompMatch() {
+  cancelAnimationFrame(clock.frame); cancelAnimationFrame(pen.frame);
+  clock={running:false,ms:0,start:0,frame:null};
+  pen  ={running:false,ms:0,start:0,frame:null,choice:null};
+  scores=[0,0]; playerGoals=[0,0]; player=1; turn=1; phase='idle';
+  updateSw(0); updateScoreUI();
+  $('hList').innerHTML='';
+  overBanner.classList.remove('show');
+  penModal.classList.remove('active');
+  stopBtn.className='stop-btn ready';
+  btnLbl.textContent='PULSAR';
+  setResult('','—','');
+  sdot.className='sdot';
+  mClock.className='match-clock';
+  mClock.innerHTML='00.<span class="mc">00</span>';
+  updateTurnUI();
+}
+
+// ═══════════════════════════════════════════════════
+
+function openFlagsScreen() {
+  $('flagsScreen').classList.add('show');
+  renderFlagsBtns();
+  updateFlagPreviews();
+  updateConfirmBtn();
+}
+
+// Renderiza dinámicamente los botones de flag (gratis + desbloqueadas)
+function renderFlagsBtns() {
+  const available = ALL_FLAGS.filter(f => isFlagUnlocked(f.name));
+  [1, 2].forEach(team => {
+    const list = $(`flagsList${team}`);
+    if (!list) return;
+    list.innerHTML = '';
+    available.forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'flag-btn';
+      btn.dataset.team = team;
+      btn.dataset.country = f.name;
+      btn.innerHTML = `${f.flag}<span>${f.name}</span>`;
+      if (selectedFlags[team] && selectedFlags[team].country === f.name) {
+        btn.classList.add('selected');
+      }
+      btn.onclick = () => selectFlag(team, f.flag, f.name);
+      list.appendChild(btn);
+    });
+  });
+}
+
+function closeFlagsScreen() {
+  $('flagsScreen').classList.remove('show');
+}
+
+// ── TIENDA DE BANDERAS ──
+function openFlagShop() {
+  renderShopGrid();
+  $('flagShopOverlay').classList.add('show');
+}
+
+function closeFlagShop() {
+  $('flagShopOverlay').classList.remove('show');
+  // Actualizar la flags screen con las nuevas compras
+  renderFlagsBtns();
+  updateConfirmBtn();
+}
+
+function renderShopGrid() {
+  const monedas = loadMonedas();
+  $('shopBalance').textContent = `🪙 ${monedas} monedas`;
+
+  const grid = $('shopGrid');
+  grid.innerHTML = '';
+
+  // Solo las de pago (no las gratuitas)
+  const payFlags = ALL_FLAGS.filter(f => !isFlagFree(f.name) && f.name !== 'Sin bandera');
+
+  payFlags.forEach(f => {
+    const owned = isFlagUnlocked(f.name);
+    const canAfford = monedas >= 10;
+
+    const item = document.createElement('div');
+    item.className = 'shop-item'
+      + (owned ? ' owned' : '')
+      + (!owned && !canAfford ? ' cant-afford' : '');
+
+    item.innerHTML = `
+      ${owned ? '<div class="shop-item-badge">✓ TUYA</div>' : ''}
+      <div class="shop-item-flag">${f.flag}</div>
+      <div class="shop-item-name">${f.name}</div>
+      <div class="shop-item-price">${owned ? '✓ Desbloqueada' : '10 🪙'}</div>
+    `;
+
+    if (!owned) {
+      item.onclick = () => buyFlag(f);
+    }
+    grid.appendChild(item);
+  });
+}
+
+function buyFlag(f) {
+  if (isFlagUnlocked(f.name)) return;
+  if (!spendMonedas(10)) {
+    // Sin monedas
+    const aviso = document.createElement('div');
+    aviso.style.cssText = `
+      position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+      background:linear-gradient(135deg,#1a0000,#0d0000);
+      border:1px solid var(--red);border-radius:14px;
+      padding:18px 28px;z-index:99999;text-align:center;
+      box-shadow:0 0 24px #ff223340;font-family:'Teko',sans-serif;
+    `;
+    aviso.innerHTML = `
+      <div style="font-size:1.4rem;margin-bottom:6px;">🔒</div>
+      <div style="font-size:1.1rem;letter-spacing:3px;color:var(--red);margin-bottom:4px;">SIN MONEDAS</div>
+      <div style="font-size:.75rem;letter-spacing:2px;color:#883333;">Necesitas 10🪙 · Consigue logros para ganarlas</div>
+    `;
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.remove(), 2200);
+    return;
+  }
+  unlockFlag(f.name);
+  updateMonedasHud();
+  // Toast de compra
+  const ok = document.createElement('div');
+  ok.style.cssText = `
+    position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    background:linear-gradient(135deg,#001a00,#000d00);
+    border:1px solid var(--ng);border-radius:14px;
+    padding:14px 24px;z-index:99999;text-align:center;
+    box-shadow:0 0 24px #39ff1430;font-family:'Teko',sans-serif;
+  `;
+  ok.innerHTML = `
+    <div style="font-size:1.6rem;margin-bottom:4px;">${f.flag}</div>
+    <div style="font-size:1rem;letter-spacing:3px;color:var(--ng);">${f.name.toUpperCase()}</div>
+    <div style="font-size:.7rem;color:#39ff1466;letter-spacing:2px;margin-top:2px;">¡DESBLOQUEADA! · -10🪙</div>
+  `;
+  document.body.appendChild(ok);
+  setTimeout(() => ok.remove(), 1800);
+  // Re-renderizar la tienda
+  renderShopGrid();
+}
+
+function selectFlag(team, flag, country) {
+  selectedFlags[team] = { flag, country };
+  // Update button highlights for this team
+  document.querySelectorAll(`.flag-btn[data-team="${team}"]`).forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.country === country);
+  });
+  updateFlagPreviews();
+  updateConfirmBtn();
+}
+
+function updateFlagPreviews() {
+  for (let t of [1, 2]) {
+    const f = selectedFlags[t];
+    $(`flagEmoji${t}`).textContent = f ? f.flag : '🏳️';
+    $(`flagName${t}`).textContent  = f ? f.country : '—';
+  }
+}
+
+function updateConfirmBtn() {
+  const btn = $('flagsConfirmBtn');
+  btn.disabled = !(selectedFlags[1] && selectedFlags[2]);
+}
+
+function confirmFlags() {
+  // Apply flags to scoreboard
+  $('t1flag').textContent = selectedFlags[1] ? selectedFlags[1].flag : '';
+  $('t2flag').textContent = selectedFlags[2] ? selectedFlags[2].flag : '';
+  closeFlagsScreen();
+}
+
+// ═══════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════
+let MATCH_SECS    = 15;
+let MATCH_END_MS  = MATCH_SECS * 1000 + 10;
+const PENALTY_CENTS = new Set([10,20,30,40,50,60,70,80,90]);
+
+// ── AJUSTES ──
+let cfg = { murmur: 50, sfx: 55, time: 15 };
+
+function onSlider(key, val) {
+  cfg[key] = parseInt(val);
+  if (key === 'murmur') {
+    $('murmurVal').textContent = val;
+    updateSliderTrack($('murmurSlider'));
+    if (_murmur) _murmur.master.gain.value = parseInt(val) / 100 * 0.14;
+  } else if (key === 'sfx') {
+    $('sfxVal').textContent = val;
+    updateSliderTrack($('sfxSlider'));
+  } else if (key === 'time') {
+    $('timeVal').textContent = val + 's';
+    updateSliderTrack($('timeSlider'));
+  }
+}
+
+function updateSliderTrack(slider) {
+  const min = parseFloat(slider.min), max = parseFloat(slider.max);
+  const pct = ((parseFloat(slider.value) - min) / (max - min)) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+}
+
+function openSettings() {
+  // Sync sliders to current cfg
+  ['murmur','sfx','time'].forEach(k => {
+    const s = $(k + 'Slider');
+    s.value = cfg[k];
+    updateSliderTrack(s);
+  });
+  $('murmurVal').textContent = cfg.murmur;
+  $('sfxVal').textContent    = cfg.sfx;
+  $('timeVal').textContent   = cfg.time + 's';
+  $('settingsModal').classList.add('active');
+}
+
+function closeSettingsOutside(e) {
+  if (e.target === $('settingsModal')) saveSettings();
+}
+
+function saveSettings() {
+  // Apply time
+  MATCH_SECS   = cfg.time;
+  MATCH_END_MS = MATCH_SECS * 1000 + 10;
+  // Apply murmur volume live if running
+  if (_murmur) _murmur.master.gain.value = cfg.murmur / 100 * 0.14;
+  $('settingsModal').classList.remove('active');
+}
+
+// ── TUTORIAL & HELP ──
+function openTutorial() {
+  $('tutorialScreen').classList.add('show');
+}
+function closeTutorial() {
+  $('tutorialScreen').classList.remove('show');
+}
+function openHelpModal() {
+  $('helpModal').classList.add('active');
+}
+function closeHelpModal(e) {
+  // Cierra si se hace click en el fondo o en el botón cerrar
+  if (!e || e.target === $('helpModal') || e.target.classList.contains('help-close-btn')) {
+    $('helpModal').classList.remove('active');
+  }
+}
+
+// ── Start mode from intro ──
+function startMode(mode) {
+  gameMode = mode;
+  resetLogroCounters();
+  const intro = $('introScreen');
+  intro.classList.add('hide');
+  setTimeout(() => intro.style.display='none', 400);
+  if (mode === 1) {
+    $('t2name').textContent = '🤖 MÁQUINA';
+    $('t2name').style.pointerEvents = 'none';
+  }
+  $('helpFab').classList.add('show');
+  startMurmur();
+  updateTurnUI();
+  updateSw(0);
+}
+
+// ── CPU TURN ──
+function cpuTakeTurn() {
+  if (phase === 'over') return;
+  const cpuDiv = $('cpuThinking');
+  cpuDiv.classList.add('show');
+
+  // Short pause before pressing START (0.4s - 1.5s)
+  const startDelay = 400 + Math.random() * 1100;
+  setTimeout(() => {
+    if (phase === 'over' || player !== 2) { cpuDiv.classList.remove('show'); return; }
+    cpuDiv.classList.remove('show');
+
+    // Start the clock
+    phase = 'running';
+    startClock();
+    stopBtn.className = 'stop-btn running';
+    btnLbl.textContent = 'PARAR';
+    setResult('', '—', '');
+    sdot.className = 'sdot on';
+
+    // ── STRATEGY: find next goal or penalty target ──
+    // Goals: whole seconds (cents == 00, secs 1-15)
+    // Penalties: cents == 10,20,30,40,50,60,70,80,90
+    // We look at the current clock ms and find the next target ms
+
+    const now = clock.ms;
+
+    // Build list of all target ms values from current position
+    const targets = [];
+    for (let s = 1; s <= 15; s++) {
+      const goalMs = s * 1000;
+      if (goalMs > now) targets.push({ ms: goalMs, type: 'goal' });
+      // Penalties within this second (cents 10-90)
+      for (let c of [10,20,30,40,50,60,70,80,90]) {
+        const penMs = (s - 1) * 1000 + c * 10;
+        if (penMs > now) targets.push({ ms: penMs, type: 'pen' });
+      }
+    }
+    targets.sort((a, b) => a.ms - b.ms);
+
+    if (targets.length === 0) {
+      // No targets left, stop randomly
+      setTimeout(() => {
+        if (phase === 'running' && player === 2) cpuStopNow();
+      }, 300 + Math.random() * 500);
+      return;
+    }
+
+    // Parámetros de dificultad
+    // facil:   60% elige objetivo lejano, error ±200ms, a veces para aleatoriamente
+    // medio:   60% elige el más cercano, error ±80ms
+    // dificil: 85% elige el más cercano, error ±30ms
+    let chosenTarget;
+    let errorRange;
+
+    if (cpuDifficulty === 'facil') {
+      // CPU torpe: escoge cualquiera de los primeros 4 objetivos de forma aleatoria
+      // y tiene un 20% de ignorar todo y parar en un momento aleatorio
+      if (Math.random() < 0.20) {
+        setTimeout(() => {
+          if (phase === 'running' && player === 2) cpuStopNow();
+        }, 400 + Math.random() * 1200);
+        return;
+      }
+      const pool = targets.slice(0, Math.min(4, targets.length));
+      chosenTarget = pool[Math.floor(Math.random() * pool.length)];
+      errorRange = 220; // ±220ms de error
+    } else if (cpuDifficulty === 'dificil') {
+      // CPU precisa: 85% elige el más cercano, error muy pequeño
+      const pool = targets.slice(0, Math.min(4, targets.length));
+      chosenTarget = Math.random() < 0.85 ? targets[0] : pool[Math.floor(Math.random() * pool.length)];
+      errorRange = 30; // ±30ms de error
+    } else {
+      // medio (comportamiento original)
+      const pool = targets.slice(0, Math.min(4, targets.length));
+      chosenTarget = Math.random() < 0.6 ? targets[0] : pool[Math.floor(Math.random() * pool.length)];
+      errorRange = 80; // ±80ms de error
+    }
+
+    // CPU stops within ±errorRange ms of the target
+    const error = (Math.random() * errorRange * 2) - errorRange;
+    const stopAt = Math.max(now + 100, chosenTarget.ms + error);
+    const waitMs = stopAt - clock.ms;
+
+    setTimeout(() => {
+      if (phase === 'running' && player === 2) cpuStopNow();
+    }, Math.max(80, waitMs));
+
+  }, startDelay);
+}
+
+function cpuStopNow() {
+  pauseClock();
+  sdot.className = 'sdot';
+  stopBtn.className = 'stop-btn ready';
+  btnLbl.textContent = 'PULSAR';
+  phase = 'idle';
+  const ms    = clock.ms;
+  const secs  = Math.floor(ms / 1000) % 60;
+  const cents = Math.floor((ms % 1000) / 10);
+  evaluate(secs, cents);
+}
+
+// ── CPU penalty choice: pick the one more likely based on sub-clock tendency ──
+function cpuChooseParity() {
+  const choice = Math.random() < 0.5 ? 'par' : 'impar';
+  setTimeout(() => chooseParity(choice), 400 + Math.random() * 800);
+}
+
+// ── CPU penalty sub-stop: aims for matching parity ──
+function cpuPenSubStop() {
+  setTimeout(() => {
+    if (phase !== 'penStop' || player !== 2) return;
+    // Start the sub-clock
+    pen.running = true; pen.ms = 0;
+    pen.start = Date.now();
+    pen.frame = requestAnimationFrame(penTick);
+    penSubBtn.textContent = 'PARAR'; penSubBtn.className = 'pen-sub-btn go';
+
+    // Error en el subcronómetro según dificultad
+    // El resultado final SIEMPRE es 50/50 (marca o falla)
+    // pero el error visual del subcronómetro varía según dificultad
+    let penError;
+    if (cpuDifficulty === 'facil')   penError = 180; // ±180ms, muy impreciso
+    else if (cpuDifficulty === 'dificil') penError = 20; // ±20ms, muy preciso
+    else penError = 60; // ±60ms, comportamiento original
+
+    const targetCent = pen.choice === 'par' ? 0 : 1;
+    const candidates = [];
+    for (let c = targetCent; c <= 99; c += 2) {
+      const t = c * 10;
+      if (t >= 150) candidates.push(t);
+      if (candidates.length >= 5) break;
+    }
+    const aimMs = candidates[Math.floor(Math.random() * candidates.length)] || 400;
+    const error = (Math.random() * penError * 2) - penError;
+    const stopAfter = Math.max(100, aimMs + error);
+
+    // El resultado del penalti es siempre 50/50, independientemente de la dificultad
+    const penGoalResult = Math.random() < 0.5;
+
+    setTimeout(() => {
+      if (!pen.running || player !== 2) return;
+      cancelAnimationFrame(pen.frame); pen.running = false;
+      pen.ms = Date.now() - pen.start;
+      updatePenClock(pen.ms);
+      penSubBtn.style.display = 'none';
+
+      const c      = Math.floor((pen.ms % 1000) / 10);
+      const isEven = c % 2 === 0;
+      const actual = isEven ? 'par' : 'impar';
+
+      // Resultado 50/50 forzado
+      const win = penGoalResult;
+
+      mResult.textContent = win
+        ? `✓ Centésimas: ${pad(c)} (${actual}) — ¡GOL!`
+        : `✗ Centésimas: ${pad(c)} (${actual}) — Fallo`;
+      mResult.className = 'modal-result ' + (win ? 'win' : 'lose');
+      mContinue.className = 'modal-continue show';
+
+      if (win) { addHist('g', `J${player} PEN ✓`); mContinue.onclick = () => { closeModal(); penGoal(); }; }
+      else     { addHist('m', `J${player} PEN ✗`); mContinue.onclick = () => { closeModal(); penMiss(); }; }
+    }, stopAfter);
+  }, 400 + Math.random() * 600);
+}
+
+// ── DOM refs ──
+const $ = id => document.getElementById(id);
+const stopBtn    = $('stopBtn'),   btnLbl    = $('btnLbl');
+const swDisplay  = $('swDisplay'), swCents   = $('swCents');
+const progressBar= $('progressBar');
+const rLabel     = $('rLabel'),    sdot      = $('sdot');
+const statusTxt  = $('statusTxt');
+const mClock     = $('mClock');
+const penModal   = $('penModal'),  mStopped  = $('mStopped');
+const mDesc      = $('mDesc'),     parityBtns= $('parityBtns');
+const penSub     = $('penSub'),    penSubClock=$('penSubClock');
+const penSubBtn  = $('penSubBtn'), mResult   = $('mResult');
+const mContinue  = $('mContinue');
+const golPopup   = $('golPopup'),  golText   = $('golText');
+const overBanner = $('overBanner');
+
+function pad(n) { return String(Math.floor(n)).padStart(2,'0'); }
+
+// ── CLOCK DISPLAY ──
+function updateSw(ms) {
+  const s = Math.floor(ms/1000)%60;
+  const c = Math.floor((ms%1000)/10);
+  swDisplay.firstChild.textContent = pad(s)+'.';
+  swCents.textContent = pad(c);
+
+  const pct       = Math.min(100, ms/MATCH_END_MS*100);
+  const remaining = MATCH_END_MS - ms;
+  progressBar.style.width = pct+'%';
+
+  let state = phase==='running' ? (remaining<=2000?'danger':remaining<=5000?'warn':'running') : '';
+  swDisplay.className  = 'sw-display'+( state?' '+state:'' );
+  progressBar.className= 'progress-bar'+(remaining<=2000?' danger':remaining<=5000?' warn':'');
+
+  // Match clock (scoreboard centre) — mirrors the shared clock
+  let mcls = 'match-clock';
+  if (remaining<=2000) mcls+=' danger';
+  else if (remaining<=5000) mcls+=' warn';
+  mClock.className = mcls;
+  mClock.innerHTML = `${pad(s)}.<span class="mc">${pad(c)}</span>`;
+}
+
+// ── CLOCK TICK ──
+function clockTick() {
+  clock.ms = Date.now() - clock.start;
+  updateSw(clock.ms);
+  if (clock.ms >= MATCH_END_MS) {
+    clock.running = false;
+    clock.ms = MATCH_END_MS;
+    updateSw(MATCH_END_MS);
+    endMatch();
+    return;
+  }
+  clock.frame = requestAnimationFrame(clockTick);
+}
+
+function startClock() {
+  if (clock.running || phase==='over') return;
+  clock.running = true;
+  clock.start = Date.now() - clock.ms; // resume from current position
+  clock.frame = requestAnimationFrame(clockTick);
+}
+
+function pauseClock() {
+  if (!clock.running) return;
+  clock.running = false;
+  cancelAnimationFrame(clock.frame);
+  clock.ms = Date.now() - clock.start; // snapshot
+  updateSw(clock.ms);
+}
+
+// ── CHAMPION SCREEN ──
+function showChampionScreen(winnerName, winnerFlag, scoreA, scoreB, isDraw, isLigaFinal=false, isTorneoFinal=false) {
+  const screen = $('championScreen');
+
+  if (isDraw) {
+    screen.className = 'champion-screen draw-screen show';
+    $('champTrophy').textContent  = '🤝';
+    $('champTitle').textContent   = '¡EMPATE!';
+    $('champStars').textContent   = '⭐ ⭐ ⭐';
+    $('champTopBadge').textContent= '⚽ PARTIDO FINALIZADO ⚽';
+    $('champFlag').textContent    = '';
+    $('champName').textContent    = '';
+    $('champScore').textContent   = `${scoreA} — ${scoreB}`;
+  } else {
+    screen.className = 'champion-screen show';
+    $('champTrophy').textContent  = '🏆';
+    if (isLigaFinal) {
+      $('champTitle').textContent   = '¡CAMPEÓN DE LIGA!';
+      $('champTopBadge').textContent= '📋 LIGA FINALIZADA 📋';
+      $('champScore').textContent   = `${scoreA} pts`;
+    } else if (isTorneoFinal) {
+      $('champTitle').textContent   = '¡CAMPEÓN DEL TORNEO!';
+      $('champTopBadge').textContent= '🏆 TORNEO FINALIZADO 🏆';
+      $('champScore').textContent   = `${scoreA} — ${scoreB}`;
+    } else {
+      $('champTitle').textContent   = '¡CAMPEÓN!';
+      $('champTopBadge').textContent= '⚽ PARTIDO FINALIZADO ⚽';
+      $('champScore').textContent   = `${scoreA} — ${scoreB}`;
+    }
+    $('champStars').textContent   = '⭐ ⭐ ⭐';
+    $('champFlag').textContent    = winnerFlag || '';
+    $('champName').textContent    = winnerName ? winnerName.toUpperCase() : '';
+    launchFireworks();
+  }
+}
+
+function closeChampionScreen() {
+  $('championScreen').classList.remove('show');
+  // If in competition, reset comp state too
+  compActive = false;
+  compMatchCtx = null;
+  compMode = null;
+  $('compHud').classList.remove('show');
+  resetGame();
+}
+
+function launchFireworks() {
+  const container = $('champFireworks');
+  container.innerHTML = '';
+  const colors = ['#ffd700','#39ff14','#ff2233','#00cfff','#ff8c00','#ffffff','#ffe600'];
+  for (let i = 0; i < 60; i++) {
+    const spark = document.createElement('div');
+    spark.className = 'fw-spark';
+    const x = 10 + Math.random() * 80; // % left
+    const y = 5  + Math.random() * 50; // % top
+    const tx = (Math.random() - 0.5) * 220 + 'px';
+    const ty = (Math.random() * 160 + 40) + 'px';
+    const dur = (0.8 + Math.random() * 1.4).toFixed(2) + 's';
+    const delay = (Math.random() * 2.5).toFixed(2) + 's';
+    spark.style.cssText = `
+      left:${x}%; top:${y}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --tx:${tx}; --ty:${ty};
+      --dur:${dur}; --delay:${delay};
+      width:${3+Math.random()*4}px;
+      height:${3+Math.random()*4}px;
+    `;
+    container.appendChild(spark);
+  }
+}
+
+function endMatch() {
+  cancelAnimationFrame(clock.frame);
+  cancelAnimationFrame(pen.frame);
+  phase = 'over';
+  stopBtn.className = 'stop-btn disabled';
+  btnLbl.textContent = 'FIN';
+  setResult('⏰', 'TIEMPO', 'end');
+  sdot.className = 'sdot';
+  mClock.className = 'match-clock done';
+
+  const n1 = $('t1name').textContent, n2 = $('t2name').textContent;
+  const [a, b] = scores;
+
+  // ── COMPETITION MODE ──
+  if (compActive && compMatchCtx) {
+    const ctx = compMatchCtx;
+    compMatchCtx = null;
+
+    // Determine real scoreH/scoreA based on who was home
+    // If player (team 0) was away, we swapped the display, so a=away(player), b=home
+    let scoreH = a, scoreA = b;
+    if (ctx.awayIdx === 0) { scoreH = b; scoreA = a; } // unswap
+
+    overBanner.classList.remove('show');
+    // Show small result banner
+    const banner = overBanner;
+    banner.className = 'over-banner';
+    const winner = scoreH > scoreA ? compTeams[ctx.homeIdx] :
+                   scoreA > scoreH ? compTeams[ctx.awayIdx] : null;
+    $('overTitle').textContent = '⏰ PARTIDO TERMINADO';
+    if (winner) {
+      $('overFlag').textContent       = winner.flag;
+      $('overWinnerName').textContent = winner.name;
+      $('overScore').textContent      = `${compTeams[ctx.homeIdx].flag} ${scoreH} — ${scoreA} ${compTeams[ctx.awayIdx].flag}`;
+      $('overResult').textContent     = '';
+      $('overWinnerRow').style.display= 'flex';
+      soundVictoryMurmur();
+    } else {
+      $('overWinnerRow').style.display = 'none';
+      $('overScore').textContent       = '';
+      $('overResult').textContent      = `¡Empate! ${scoreH} — ${scoreA}`;
+    }
+    banner.classList.add('show');
+    stopMurmur();
+    $('compHud').classList.remove('show');
+
+    // After 2s, call competition callback
+    setTimeout(() => {
+      banner.classList.remove('show');
+      ctx.onEnd(scoreH, scoreA);
+    }, 2200);
+    return;
+  }
+
+  // ── NORMAL MODE ──
+  const f1 = selectedFlags[1] ? selectedFlags[1].flag : ($('t1flag').textContent || '');
+  const f2 = selectedFlags[2] ? selectedFlags[2].flag : ($('t2flag').textContent || '');
+
+  if (a > b) {
+    overBanner.className = 'over-banner';
+    $('overTitle').textContent       = '⏰ PARTIDO TERMINADO';
+    $('overFlag').textContent        = f1;
+    $('overWinnerName').textContent  = n1.toUpperCase();
+    $('overScore').textContent       = `${a} — ${b}`;
+    $('overResult').textContent      = '';
+    $('overWinnerRow').style.display = 'flex';
+    soundVictoryMurmur();
+    setTimeout(() => showChampionScreen(n1, f1, a, b, false), 1200);
+  } else if (b > a) {
+    overBanner.className = 'over-banner';
+    $('overTitle').textContent       = '⏰ PARTIDO TERMINADO';
+    $('overFlag').textContent        = f2;
+    $('overWinnerName').textContent  = n2.toUpperCase();
+    $('overScore').textContent       = `${a} — ${b}`;
+    $('overResult').textContent      = '';
+    $('overWinnerRow').style.display = 'flex';
+    soundVictoryMurmur();
+    setTimeout(() => showChampionScreen(n2, f2, a, b, false), 1200);
+  } else {
+    overBanner.className = 'over-banner draw';
+    $('overTitle').textContent       = '⏰ PARTIDO TERMINADO';
+    $('overWinnerRow').style.display = 'none';
+    $('overScore').textContent       = '';
+    $('overResult').textContent      = `¡Empate! ${a} — ${b}`;
+    setTimeout(() => showChampionScreen(null, null, a, b, true), 1200);
+  }
+
+  overBanner.classList.add('show');
+  stopMurmur();
+}
+
+// ── MAIN STOP BUTTON ──
+function handleStop() {
+  if (phase==='penalty'||phase==='penStop'||phase==='over') return;
+  // Block human input on CPU's turn in 1-player mode
+  if (gameMode === 1 && player === 2) return;
+
+  if (phase==='idle') {
+    // ── START ──
+    phase = 'running';
+    startClock();
+    lastShotTime = Date.now(); // para logro ⚡ Rápido
+    stopBtn.className = 'stop-btn running';
+    btnLbl.textContent = 'PARAR';
+    setResult('', '—', '');
+    sdot.className = 'sdot on';
+  } else {
+    // ── STOP ──
+    pauseClock();
+    sdot.className = 'sdot';
+    stopBtn.className = 'stop-btn ready';
+    btnLbl.textContent = 'PULSAR';
+    phase = 'idle';
+
+    const ms    = clock.ms;
+    const secs  = Math.floor(ms/1000)%60;
+    const cents = Math.floor((ms%1000)/10);
+    evaluate(secs, cents);
+  }
+}
+
+function evaluate(secs, cents) {
+  if (cents===0 && secs>=1) {
+    goalDirect();
+  } else if (cents===99) {
+    setResult('🥅⚽', 'LARGUERO', 'larguero');
+    addHist('p', `J${player} LARGUERO`);
+    if (player === 1) checkLogros('larguero');
+    switchPlayer();
+  } else if (cents===1) {
+    setResult('🧤', 'PARADÓN DEL PORTERO', 'parada');
+    addHist('p', `J${player} PARADA`);
+    if (player === 1) checkLogros('parada');
+    switchPlayer();
+  } else if (PENALTY_CENTS.has(cents)) {
+    triggerPenalty(secs, cents);
+  } else {
+    setResult('✗', `${pad(secs)}.${pad(cents)} — SIN GOL`, 'miss');
+    addHist('m', `J${player} ${pad(secs)}.${pad(cents)}`);
+    if (player === 1) checkLogros('miss');
+    switchPlayer();
+  }
+}
+
+function showHattrick(p) {
+  const name = p===1 ? $('t1name').textContent : $('t2name').textContent;
+  const banner = $('hattrickBanner');
+  $('hattrickText').textContent = `🎩 HAT-TRICK EN MARCHA — ${name.toUpperCase()}`;
+  banner.classList.add('show');
+  clearTimeout(banner._t);
+  banner._t = setTimeout(() => banner.classList.remove('show'), 3200);
+}
+
+function goalDirect() {
+  scores[player-1]++;
+  playerGoals[player-1]++;
+  updateScoreUI();
+  setResult('⚽', 'GOL', 'gol');
+  addHist('g', `J${player} GOL`);
+  showGol(false);
+  soundSiuuu();
+  if (playerGoals[player-1] === 2) showHattrick(player);
+
+  // Logros (solo para el jugador humano, player 1)
+  if (player === 1) {
+    checkLogros('goal');
+    // ⏱️ Buen reflejo — gol directo implica .00 exacto
+    unlockLogro('buen_reflejo');
+    // ⚡ Rápido — menos de 2 segundos desde que arrancó
+    if (lastShotTime !== null && (Date.now() - lastShotTime) < 2000) {
+      unlockLogro('rapido');
+    }
+  }
+  switchPlayer();
+}
+
+// ── PENALTY FLOW ──
+function triggerPenalty(secs, cents) {
+  phase = 'penalty';
+  setResult('🟡', 'PENALTI', 'pen');
+  addHist('p', `J${player} PEN .${pad(cents)}`);
+  mStopped.innerHTML = `${pad(secs)}.<span class="mc">${pad(cents)}</span>`;
+  mDesc.textContent  = `Centésimas: ${cents} (múltiplo de 10). ¿Juegas PAR o IMPAR?`;
+  parityBtns.style.display = 'flex';
+  penSub.classList.remove('show');
+  mResult.textContent=''; mResult.className='modal-result';
+  mContinue.className='modal-continue';
+  penSubBtn.className='pen-sub-btn'; penSubBtn.textContent='PULSAR'; penSubBtn.style.display='';
+  pen.ms=0; pen.running=false;
+  updatePenClock(0);
+  penModal.classList.add('active');
+  // If CPU's turn, auto-choose parity
+  if (gameMode === 1 && player === 2) cpuChooseParity();
+}
+
+function chooseParity(choice) {
+  pen.choice = choice;
+  parityBtns.style.display = 'none';
+  mDesc.textContent = `Elegiste ${choice.toUpperCase()}. Pulsa para arrancar y para — intenta que las centésimas sean ${choice}.`;
+  penSub.classList.add('show');
+  pen.ms=0; pen.running=false;
+  updatePenClock(0);
+  phase = 'penStop';
+  // If CPU's turn, auto-stop the sub-clock
+  if (gameMode === 1 && player === 2) cpuPenSubStop();
+}
+
+function handlePenSubStop() {
+  if (!pen.running) {
+    pen.running=true; pen.ms=0;
+    pen.start=Date.now();
+    pen.frame=requestAnimationFrame(penTick);
+    penSubBtn.textContent='PARAR'; penSubBtn.className='pen-sub-btn go';
+  } else {
+    cancelAnimationFrame(pen.frame); pen.running=false;
+    pen.ms=Date.now()-pen.start;
+    updatePenClock(pen.ms);
+    penSubBtn.style.display='none';
+
+    const c      = Math.floor((pen.ms%1000)/10);
+    const isEven = c%2===0;
+    const actual = isEven?'par':'impar';
+    const win    = pen.choice===actual;
+
+    mResult.textContent = win
+      ? `✓ Centésimas: ${pad(c)} (${actual}) — ¡GOL!`
+      : `✗ Centésimas: ${pad(c)} (${actual}) — Fallo`;
+    mResult.className = 'modal-result '+(win?'win':'lose');
+    mContinue.className = 'modal-continue show';
+
+    if (win) { addHist('g',`J${player} PEN ✓`); mContinue.onclick = ()=>{ closeModal(); penGoal(); }; }
+    else     { addHist('m',`J${player} PEN ✗`); mContinue.onclick = ()=>{ closeModal(); penMiss(); }; }
+  }
+}
+
+function penTick() {
+  pen.ms=Date.now()-pen.start;
+  updatePenClock(pen.ms);
+  pen.frame=requestAnimationFrame(penTick);
+}
+function updatePenClock(ms) {
+  const s=Math.floor(ms/1000)%60, c=Math.floor((ms%1000)/10);
+  penSubClock.innerHTML=`${pad(s)}.<span class="pc">${pad(c)}</span>`;
+}
+function closeModal() {
+  penModal.classList.remove('active');
+  penSubBtn.style.display=''; penSubBtn.textContent='PULSAR'; penSubBtn.className='pen-sub-btn';
+}
+function penGoal() {
+  scores[player-1]++;
+  playerGoals[player-1]++;
+  updateScoreUI();
+  setResult('⚽', 'GOL DE PENALTI', 'gol');
+  showGol(true);
+  soundStadiumCelebration();
+  if (playerGoals[player-1] === 2) showHattrick(player);
+  // Logros para el jugador humano
+  if (player === 1) checkLogros('goal');
+  phase='idle';
+  switchPlayer();
+}
+function penMiss() {
+  setResult('✗', 'PENALTI FALLADO', 'miss');
+  if (player === 1) checkLogros('miss');
+  phase='idle';
+  switchPlayer();
+}
+
+// ── TURN MANAGEMENT ──
+function switchPlayer() {
+  player = player===1?2:1;
+  turn++;
+  updateTurnUI();
+  // If vs CPU and it's the machine's turn (player 2), trigger CPU
+  if (gameMode === 1 && player === 2 && phase !== 'over') {
+    setTimeout(() => cpuTakeTurn(), 500);
+  }
+}
+
+function manualNext() {
+  if (phase==='over') return;
+  if (phase==='running') pauseClock();
+  cancelAnimationFrame(pen.frame);
+  sdot.className='sdot';
+  stopBtn.className='stop-btn ready';
+  btnLbl.textContent='PULSAR';
+  setResult('', '—', '');
+  phase='idle';
+  switchPlayer();
+}
+
+function updateTurnUI() {
+  $('wt1').textContent = player===1?'▶ TURNO':'';
+  $('wt2').textContent = player===2?'▶ TURNO':'';
+  const name = player===1?$('t1name').textContent:$('t2name').textContent;
+  statusTxt.textContent = `Turno ${turn} · ${name}`;
+}
+
+function updateScoreUI() {
+  $('s1').textContent=scores[0];
+  $('s2').textContent=scores[1];
+  $('s1').className='team-score'+(scores[0]>scores[1]?' leader':'');
+  $('s2').className='team-score'+(scores[1]>scores[0]?' leader':'');
+  $('scoreSummary').textContent=`${scores[0]} — ${scores[1]}`;
+
+  // ── ESPABILA ──
+  const diff = scores[0] - scores[1];
+  const espBanner = $('espabilaBanner');
+  const espText   = $('espabilaText');
+  if (diff >= 3) {
+    const losing = $('t2name').textContent || 'VISITANTE';
+    espText.textContent = `⚠️ ESPABILA ${losing.toUpperCase()}`;
+    espBanner.classList.add('show');
+    clearTimeout(espBanner._t);
+    espBanner._t = setTimeout(() => espBanner.classList.remove('show'), 3000);
+  } else if (diff <= -3) {
+    const losing = $('t1name').textContent || 'LOCAL';
+    espText.textContent = `⚠️ ESPABILA ${losing.toUpperCase()}`;
+    espBanner.classList.add('show');
+    clearTimeout(espBanner._t);
+    espBanner._t = setTimeout(() => espBanner.classList.remove('show'), 3000);
+  }
+}
+
+function setResult(emoji, text, cls) {
+  rLabel.querySelector('.r-emoji').textContent = emoji;
+  rLabel.querySelector('.r-text').textContent  = text;
+  rLabel.className = 'result-label' + (cls ? ' ' + cls : '');
+}
+
+// ── ANIMATIONS ──
+function showGol(isPen) {
+  golText.textContent = isPen ? 'GOL!' : 'GOOOL!';
+  golText.className   = isPen ? 'gol-text pen' : 'gol-text';
+  $('golStars').style.display = isPen ? 'none' : 'block';
+  // Re-trigger ball bounce animation
+  const ball = $('golBall');
+  ball.className = '';
+  void ball.offsetWidth; // reflow
+  ball.className = isPen ? 'gol-ball pen' : 'gol-ball';
+  golPopup.classList.add('show');
+  const cols = isPen
+    ? ['#facc15','#f59e0b','#fff','#fbbf24']
+    : ['#22c55e','#4ade80','#facc15','#fff','#86efac'];
+  for (let i = 0; i < 40; i++) setTimeout(() => spawnParticle(cols), i * 40);
+  setTimeout(() => golPopup.classList.remove('show'), 2100);
+}
+function spawnParticle(cols) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = 6 + Math.random() * 10;
+  p.style.width  = size + 'px';
+  p.style.height = (Math.random() > .5 ? size : size * 0.4) + 'px';
+  p.style.left   = Math.random() * 100 + 'vw';
+  p.style.top    = '-20px';
+  p.style.background = cols[Math.floor(Math.random() * cols.length)];
+  p.style.animationDuration = (1 + Math.random() * .8) + 's';
+  p.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 2500);
+}
+
+function addHist(t, label) {
+  const c=document.createElement('div');
+  c.className=`hchip ${t==='g'?'hg':t==='p'?'hp':'hm'}`;
+  c.textContent=label;
+  const l=$('hList'); l.appendChild(c);
+  while(l.children.length>24) l.removeChild(l.firstChild);
+}
+
+// ── RESET ──
+function resetGame() {
+  cancelAnimationFrame(clock.frame); cancelAnimationFrame(pen.frame);
+  clock={running:false,ms:0,start:0,frame:null};
+  pen  ={running:false,ms:0,start:0,frame:null,choice:null};
+  scores=[0,0]; playerGoals=[0,0]; player=1; turn=1; phase='idle'; gameMode=0;
+  resetLogroCounters();
+
+  updateSw(0); updateScoreUI();
+  $('hList').innerHTML='';
+  overBanner.classList.remove('show');
+  overBanner.className = 'over-banner';
+  $('overWinnerRow').style.display = 'flex';
+  $('overFlag').textContent = '';
+  $('overWinnerName').textContent = '';
+  $('overScore').textContent = '';
+  $('overResult').textContent = '';
+  $('championScreen').classList.remove('show');
+  $('espabilaBanner').classList.remove('show');
+  $('hattrickBanner').classList.remove('show');
+  $('cpuThinking').classList.remove('show');
+  penModal.classList.remove('active');
+  stopBtn.className='stop-btn ready';
+  btnLbl.textContent='PULSAR';
+  setResult('', '—', '');
+  sdot.className='sdot';
+  mClock.className='match-clock';
+  mClock.innerHTML='00.<span class="mc">00</span>';
+  // Reset team names
+  $('t1name').textContent='LOCAL';
+  $('t2name').textContent='VISITANTE';
+  $('t2name').style.pointerEvents='';
+  updateTurnUI();
+  $('wt1').textContent='▶ TURNO';
+  statusTxt.textContent='Turno 1 · LOCAL';
+  $('helpFab').classList.remove('show');
+  $('compHud').classList.remove('show');
+  $('standingsScreen').classList.remove('show');
+  $('bracketScreen').classList.remove('show');
+  $('t1name').style.pointerEvents='';
+  $('t2name').style.pointerEvents='';
+  $('t1flag').textContent = '';
+  $('t2flag').textContent = '';
+  stopMurmur();
+  // Back to intro
+  const intro = $('introScreen');
+  intro.style.display='';
+  intro.classList.remove('hide');
+  // Re-apply flags if they were selected
+  $('t1flag').textContent = selectedFlags[1] ? selectedFlags[1].flag : '';
+  $('t2flag').textContent = selectedFlags[2] ? selectedFlags[2].flag : '';
+}
+
+function editName(el) {
+  el.contentEditable='true'; el.focus();
+  el.addEventListener('blur',()=>{ el.contentEditable='false'; updateTurnUI(); },{once:true});
+  el.addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();el.blur();} },{once:true});
+}
+
+// Spacebar shortcut
+document.addEventListener('keydown', e => {
+  if (e.code==='Space' && !e.target.isContentEditable && e.target.tagName!=='INPUT') {
+    e.preventDefault();
+    if (phase==='idle'||phase==='running') handleStop();
+    else if (phase==='penStop') handlePenSubStop();
+  }
+});
+
+// ═══════════════════════════════════════════════
+//  SOUND ENGINE — Web Audio API
+// ═══════════════════════════════════════════════
+let _audioCtx = null;
+function getAudioCtx() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return _audioCtx;
+}
+function masterOut(ctx) {
+  const m = ctx.createGain();
+  m.gain.value = (cfg.sfx / 100) * 0.55;
+  m.connect(ctx.destination);
+  return m;
+}
+
+// ══════════════════════════════════════
+//  MURMULLO DE ESTADIO — loop continuo
+//  Arranca cuando empieza el partido,
+//  se detiene cuando termina.
+// ══════════════════════════════════════
+let _murmur = null; // { gainNode, ctx }
+
+function startMurmur() {
+  const ctx = getAudioCtx();
+  if (_murmur) return; // ya está corriendo
+
+  const master = ctx.createGain();
+  master.gain.value = (cfg.murmur / 100) * 0.14; // escala 0-100 → 0-0.14
+  master.connect(ctx.destination);
+
+  // Capa 1: ruido marrón — masa de gente
+  function makeBrownNoise(dur) {
+    const n   = Math.ceil(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let b = 0;
+      for (let i = 0; i < n; i++) {
+        b = (b + 0.018 * (Math.random() * 2 - 1)) / 1.018;
+        d[i] = b * 14;
+      }
+    }
+    return buf;
+  }
+
+  const buf1 = makeBrownNoise(4.0);
+  const buf2 = makeBrownNoise(5.5); // segundo fragmento distinto
+
+  // Filtros para dar calidez de estadio cubierto
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 1400;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass'; hp.frequency.value = 80;
+  const pk = ctx.createBiquadFilter();
+  pk.type = 'peaking'; pk.frequency.value = 320; pk.gain.value = 4; pk.Q.value = 1.2;
+
+  lp.connect(hp); hp.connect(pk); pk.connect(master);
+
+  // LFO lento que ondula el volumen (efecto ola de estadio)
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
+  lfo.frequency.value = 0.12; // una ola cada ~8 segundos
+  lfoGain.gain.value  = 0.025;
+  lfo.connect(lfoGain);
+  lfoGain.connect(master.gain);
+  lfo.start();
+
+  // Capa 2: murmullo de voces — múltiples osciladores desafinados
+  const voiceFreqs = [180, 230, 290, 340, 410, 260, 310];
+  const voices = voiceFreqs.map(freq => {
+    const osc  = ctx.createOscillator();
+    const g    = ctx.createGain();
+    const filt = ctx.createBiquadFilter();
+    osc.type   = 'sine';
+    osc.frequency.value = freq + (Math.random() * 20 - 10);
+    filt.type  = 'bandpass'; filt.frequency.value = freq; filt.Q.value = 8;
+    g.gain.value = 0.008 + Math.random() * 0.006;
+    osc.connect(filt); filt.connect(g); g.connect(master);
+    osc.start();
+    // LFO individual de amplitud — cada voz sube y baja
+    const vLfo  = ctx.createOscillator();
+    const vLfoG = ctx.createGain();
+    vLfo.frequency.value = 0.05 + Math.random() * 0.15;
+    vLfoG.gain.value     = 0.004;
+    vLfo.connect(vLfoG); vLfoG.connect(g.gain);
+    vLfo.start();
+    return { osc, vLfo };
+  });
+
+  // Función que hace loop del ruido marrón alternando buffers
+  let _loopActive = true;
+  let _useFirst   = true;
+  function loopNoise() {
+    if (!_loopActive) return;
+    const src = ctx.createBufferSource();
+    src.buffer = _useFirst ? buf1 : buf2;
+    _useFirst  = !_useFirst;
+    // Crossfade suave entre fragmentos
+    const g = ctx.createGain();
+    const t = ctx.currentTime;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(1, t + 0.4);
+    g.gain.setValueAtTime(1, t + src.buffer.duration - 0.4);
+    g.gain.linearRampToValueAtTime(0, t + src.buffer.duration);
+    src.connect(g); g.connect(lp);
+    src.start(t);
+    src.onended = loopNoise;
+  }
+  loopNoise();
+
+  _murmur = {
+    master, lfo, voices,
+    stop() {
+      _loopActive = false;
+      // Fade out suave en 1.5s
+      const t = ctx.currentTime;
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(0, t + 1.5);
+      lfo.stop(t + 1.6);
+      voices.forEach(v => { v.osc.stop(t + 1.6); v.vLfo.stop(t + 1.6); });
+      setTimeout(() => { _murmur = null; }, 1800);
+    }
+  };
+}
+
+// ── Rugido de victoria — mucho más alto al ganar ──
+function soundVictoryMurmur() {
+  const ctx = getAudioCtx();
+  const now = ctx.currentTime;
+
+  function victoryRoar(startT, dur, vol, peakAt) {
+    const n   = Math.ceil(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let b = 0;
+      for (let i = 0; i < n; i++) {
+        b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        d[i] = b * 18;
+      }
+    }
+    const src  = ctx.createBufferSource(); src.buffer = buf;
+    const lp   = ctx.createBiquadFilter(); lp.type = 'lowpass';  lp.frequency.value = 1400;
+    const pk   = ctx.createBiquadFilter(); pk.type = 'peaking';  pk.frequency.value = 350; pk.gain.value = 7;
+    const g    = ctx.createGain();
+    const pt   = startT + (peakAt || 0.3);
+    g.gain.setValueAtTime(0, startT);
+    g.gain.linearRampToValueAtTime(vol, pt);
+    g.gain.setValueAtTime(vol * 0.88, pt + 1.0);
+    g.gain.linearRampToValueAtTime(vol * 0.65, startT + dur - 0.8);
+    g.gain.linearRampToValueAtTime(0, startT + dur);
+    src.connect(lp); lp.connect(pk); pk.connect(g); g.connect(ctx.destination);
+    src.start(startT); src.stop(startT + dur);
+  }
+
+  function chant(startT) {
+    const notes = [220, 261, 329, 261, 220, 196, 220];
+    const durs  = [0.18, 0.18, 0.35, 0.18, 0.18, 0.18, 0.45];
+    let t = startT;
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g   = ctx.createGain();
+      osc.type  = 'sawtooth'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.06, t + 0.03);
+      g.gain.setValueAtTime(0.06, t + durs[i] - 0.03);
+      g.gain.linearRampToValueAtTime(0, t + durs[i]);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + durs[i] + 0.02);
+      t += durs[i] + 0.05;
+    });
+  }
+
+  function airhorn(startT) {
+    [233, 311, 466].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g   = ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.value = freq;
+      const vol = [0.14, 0.09, 0.05][i];
+      g.gain.setValueAtTime(0, startT);
+      g.gain.linearRampToValueAtTime(vol, startT + 0.03);
+      g.gain.setValueAtTime(vol, startT + 0.4);
+      g.gain.linearRampToValueAtTime(0, startT + 0.55);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(startT); osc.stop(startT + 0.6);
+    });
+  }
+
+  // Ola gigante de rugido
+  victoryRoar(now,        5.5, 0.70, 0.4);
+  victoryRoar(now + 0.15, 5.0, 0.45, 0.8);
+  victoryRoar(now + 0.5,  4.5, 0.28, 1.2);
+  // Bocinas
+  airhorn(now + 0.1);
+  airhorn(now + 0.65);
+  airhorn(now + 1.2);
+  airhorn(now + 1.75);
+  // Cánticos
+  chant(now + 0.8);
+  chant(now + 2.4);
+  chant(now + 3.8);
+}
+
+function stopMurmur() {
+  if (_murmur) _murmur.stop();
+}
+
+// ── SIUUU — grito Cristiano Ronaldo (gol directo) ──
+function soundSiuuu() {
+  const ctx = getAudioCtx();
+  const out = masterOut(ctx);
+  const now = ctx.currentTime;
+
+  function roar(startT, dur, vol) {
+    const n = Math.ceil(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d   = buf.getChannelData(0);
+    let b = 0;
+    for (let i = 0; i < n; i++) {
+      b = (b + 0.025 * (Math.random() * 2 - 1)) / 1.025;
+      d[i] = b * 14;
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const lp  = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800;
+    const g   = ctx.createGain();
+    g.gain.setValueAtTime(0, startT);
+    g.gain.linearRampToValueAtTime(vol, startT + 0.08);
+    g.gain.setValueAtTime(vol * 0.85, startT + dur - 0.4);
+    g.gain.linearRampToValueAtTime(0, startT + dur);
+    src.connect(lp); lp.connect(g); g.connect(out);
+    src.start(startT); src.stop(startT + dur);
+  }
+
+  function phonemeSi(startT) {
+    const osc  = ctx.createOscillator();
+    const f1   = ctx.createBiquadFilter();
+    const dist = ctx.createWaveShaper();
+    const g    = ctx.createGain();
+    const curve = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const x = (i * 2) / 256 - 1;
+      curve[i] = (3 + 18) * x / (3 + 18 * Math.abs(x));
+    }
+    dist.curve = curve;
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, startT);
+    osc.frequency.linearRampToValueAtTime(200, startT + 0.08);
+    f1.type = 'bandpass'; f1.frequency.value = 2200; f1.Q.value = 5;
+    g.gain.setValueAtTime(0, startT);
+    g.gain.linearRampToValueAtTime(0.28, startT + 0.03);
+    g.gain.linearRampToValueAtTime(0.18, startT + 0.10);
+    g.gain.linearRampToValueAtTime(0, startT + 0.16);
+    osc.connect(dist); dist.connect(f1); f1.connect(g); g.connect(out);
+    osc.start(startT); osc.stop(startT + 0.18);
+  }
+
+  function phonemeU(startT, dur) {
+    const osc  = ctx.createOscillator();
+    const harm = ctx.createOscillator();
+    const f1   = ctx.createBiquadFilter();
+    const f2   = ctx.createBiquadFilter();
+    const gH   = ctx.createGain();
+    const g    = ctx.createGain();
+    osc.type = 'sawtooth'; harm.type = 'sawtooth';
+    osc.frequency.setValueAtTime(300, startT);
+    osc.frequency.linearRampToValueAtTime(420, startT + 0.20);
+    osc.frequency.linearRampToValueAtTime(440, startT + 0.40);
+    osc.frequency.linearRampToValueAtTime(220, startT + dur - 0.15);
+    osc.frequency.linearRampToValueAtTime(140, startT + dur);
+    harm.frequency.setValueAtTime(450, startT);
+    harm.frequency.linearRampToValueAtTime(630, startT + 0.20);
+    harm.frequency.linearRampToValueAtTime(660, startT + 0.40);
+    harm.frequency.linearRampToValueAtTime(330, startT + dur - 0.15);
+    harm.frequency.linearRampToValueAtTime(210, startT + dur);
+    f1.type = 'bandpass'; f1.frequency.value = 400; f1.Q.value = 2;
+    f2.type = 'bandpass'; f2.frequency.value = 800; f2.Q.value = 2;
+    gH.gain.value = 0.10;
+    harm.connect(f2); f2.connect(gH); gH.connect(out);
+    g.gain.setValueAtTime(0, startT);
+    g.gain.linearRampToValueAtTime(0.30, startT + 0.07);
+    g.gain.setValueAtTime(0.28, startT + dur - 0.30);
+    g.gain.linearRampToValueAtTime(0, startT + dur);
+    osc.connect(f1); f1.connect(g); g.connect(out);
+    osc.start(startT); harm.start(startT);
+    osc.stop(startT + dur); harm.stop(startT + dur);
+  }
+
+  roar(now + 0.05, 3.2, 0.14);
+  phonemeSi(now);
+  phonemeU(now + 0.12, 2.6);
+  roar(now + 0.6, 2.4, 0.10);
+}
+
+// ── Celebración de estadio — penalti gol ──
+function soundStadiumCelebration() {
+  const ctx = getAudioCtx();
+  const out = masterOut(ctx);
+  const now = ctx.currentTime;
+
+  function crowdRoar(startT, dur, vol, peakAt) {
+    const n   = Math.ceil(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let b = 0;
+      for (let i = 0; i < n; i++) {
+        b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        d[i] = b * 16;
+      }
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const lp  = ctx.createBiquadFilter(); lp.type = 'lowpass';  lp.frequency.value = 1100;
+    const pk  = ctx.createBiquadFilter(); pk.type = 'peaking';  pk.frequency.value = 380; pk.gain.value = 5;
+    const g   = ctx.createGain();
+    const pt  = startT + (peakAt || dur * 0.2);
+    g.gain.setValueAtTime(0, startT);
+    g.gain.linearRampToValueAtTime(vol, pt);
+    g.gain.setValueAtTime(vol * 0.80, pt + 0.5);
+    g.gain.linearRampToValueAtTime(vol * 0.5, startT + dur - 0.5);
+    g.gain.linearRampToValueAtTime(0, startT + dur);
+    src.connect(lp); lp.connect(pk); pk.connect(g); g.connect(out);
+    src.start(startT); src.stop(startT + dur);
+  }
+
+  function crowdChant(startT) {
+    const notes = [220, 261, 329, 220, 261, 220];
+    const durs  = [0.16, 0.16, 0.30, 0.16, 0.16, 0.32];
+    let t = startT;
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g   = ctx.createGain();
+      osc.type  = 'sawtooth'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.028, t + 0.025);
+      g.gain.setValueAtTime(0.028, t + durs[i] - 0.03);
+      g.gain.linearRampToValueAtTime(0, t + durs[i]);
+      osc.connect(g); g.connect(out);
+      osc.start(t); osc.stop(t + durs[i] + 0.02);
+      t += durs[i] + 0.05;
+    });
+  }
+
+  function airhorn(startT) {
+    [233, 311].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g   = ctx.createGain();
+      osc.type  = 'sawtooth'; osc.frequency.value = freq;
+      const vol = i === 0 ? 0.10 : 0.06;
+      g.gain.setValueAtTime(0, startT);
+      g.gain.linearRampToValueAtTime(vol, startT + 0.025);
+      g.gain.setValueAtTime(vol, startT + 0.32);
+      g.gain.linearRampToValueAtTime(0, startT + 0.42);
+      osc.connect(g); g.connect(out);
+      osc.start(startT); osc.stop(startT + 0.45);
+    });
+  }
+
+  crowdRoar(now,        3.8, 0.22, 0.28);
+  crowdRoar(now + 0.25, 3.2, 0.14, 0.55);
+  airhorn(now + 0.04);
+  airhorn(now + 0.52);
+  airhorn(now + 0.88);
+  crowdChant(now + 0.65);
+  crowdChant(now + 1.95);
+}
+// Init — wait for mode selection from intro screen
+// Inicializar tracks de sliders
+document.addEventListener('DOMContentLoaded', () => {
+  ['murmur','sfx','time'].forEach(k => {
+    const s = $(k + 'Slider');
+    if (s) updateSliderTrack(s);
+  });
+  loadLogros();
+});
+</script>
+</body>
+</html>
